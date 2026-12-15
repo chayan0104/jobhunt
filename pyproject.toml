@@ -1,0 +1,11 @@
+# Project metadata + tool config. The app itself runs from the source tree
+# (`python -m jobhunt ...` from the project root) — no install step needed.
+[project]
+name = "jobhunt"
+version = "1.0.0"
+description = "Personal automatic job-search pipeline: ATS + browser boards -> ranked digest. Never submits applications."
+requires-python = ">=3.10"
+license = { text = "Personal project — see README.md (License)" }
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

@@ -1,6 +1,8 @@
 # secrets — never commit
 .env
+.env.bak
 .secrets/
+.claude/settings.local.json
 
 # your actual resume-derived profile, run state, and generated output
 profile.json
@@ -11,6 +13,7 @@ out/
 results/
 drafts/
 logs/
+*.bak
 *.html
 !jobhunt/templates/*.html
 

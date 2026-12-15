@@ -1,130 +1,359 @@
 # Job Agent
 
-A small automatic job-search pipeline for DevOps/SRE roles. It fetches public
-ATS listings, applies local filters, optionally screens and drafts matches with
-an LLM, and creates an email digest.
+A personal, automatic job-search pipeline. It fetches live postings from
+company career boards (Greenhouse, Lever, Ashby, SmartRecruiters) and —
+optionally — from signed-in browser job boards (LinkedIn, Naukri, Foundit,
+Shine, Instahyre), filters them against your criteria, scores each one
+against your resume, drafts application kits for the best matches, and
+emails you a digest.
 
-It never submits applications.
-
-## How it works
+**It never applies for you.** It finds, ranks, and drafts. You read, edit,
+and press submit yourself.
 
 ```text
-ATS postings + browser-board sweep -> cross-source dedupe -> title/location/freshness filter
--> LLM screening (5-dimension rubric) -> top 5 drafts -> digest + tracker + results/<run-id>/
+ATS boards + browser sweep (optional)
+   → cross-source dedupe (one role = one job, official URL wins)
+   → free deterministic filter: title · location · age · cloud gate
+   → JD fetch for survivors only (two-phase fetch)
+   → deterministic fit ranking (spends the AI budget on your best matches)
+   → AI screening on a 5-dimension rubric (with offline fallback)
+   → drafts for the top matches → digest.html + email + CSV tracker
 ```
 
-The pipeline uses public Greenhouse, Lever, and Ashby APIs. Seen jobs are
-stored locally so they are not included in another digest.
+---
 
-## Broad results (all signed-in boards + 100 target companies)
+## contents
 
-ATS boards alone only see ~29 companies. For the full picture, the browser
-workflow (`/jobhunt-research` skill, ego(lite)) sweeps LinkedIn, Naukri,
-Foundit, Shine and Instahyre (Indeed try-once; Cutshort/Wellfound/Hirist/
-Glassdoor when signed in) plus the `targets.md` company pages, and its CSV
-merges into the **same** run — one ranked list, one digest, duplicates across
-sources merged (official URL wins, all source links kept):
+- [Quick start](#quick-start-5-minutes) ·
+  [Configuration](#configuration) ·
+  [Running it](#running-it) ·
+  [Browser boards (optional)](#browser-boards-optional--linkedin-naukri-etc) ·
+  [How scoring works](#how-scoring-works) ·
+  [Outputs](#outputs) ·
+  [CLI reference](#cli-reference) ·
+  [Providers & secrets](#providers--secrets-env) ·
+  [Scheduling](#scheduling) ·
+  [Project structure](#project-structure) ·
+  [Troubleshooting](#troubleshooting) ·
+  [Development](#development)
 
-```powershell
-# 1. Generate the search plan (one Space per board, filters baked into URLs)
-.\.venv\Scripts\python.exe -m jobhunt boards --section 1 --out search-links.md
+Never installed Python before? Follow the step-by-step
+[Getting started guide](docs/getting-started.md) instead of this README.
 
-# 2. In Claude Code: /jobhunt-research   (follows search-links.md + targets.md)
+## Quick start (5 minutes)
 
-# 3. Merge everything into one digest
-.\.venv\Scripts\python.exe -m jobhunt run --browser-latest --send
-#    boards only:  run --no-ats --browser-latest    |    a specific sweep:
-#    run --browser-csv results\<run-id>\AI-Job-Hunt.csv --send
+**You need:** Python 3.10+ ([python.org](https://www.python.org/downloads) —
+on Windows tick **“Add python.exe to PATH”**), internet for real runs, and a
+free AI API key (e.g. [Google AI Studio](https://aistudio.google.com/apikey)).
+No key or internet is needed for the offline test in step 3.
+
+```bash
+git clone https://github.com/chayan0104/jobhunt.git
+cd jobhunt
 ```
 
-See `docs/run-plan.md` for covering the 100 target companies in four runs
-(Priority 1 BFSI first). Every job in the email digest gets the full card —
-score badge + rubric breakdown (core 4 / experience 2 / seniority 2 /
-practical 1 / preferred 1), why it fits, honest gaps, resume bullets,
-cover/outreach drafts, and verify-first questions — even when drafting was
-skipped, in which case the card says so instead of leaving blank sections.
-Undated postings and remote roles with unstated hiring country are
-**Needs review** in the CSV/summary, never silently shortlisted.
-
-## Setup
-
-Windows PowerShell:
+**Windows (PowerShell)** — one-time setup does everything (venv, packages,
+`.env`, prompts for Gmail + API key):
 
 ```powershell
 .\setup.ps1
 ```
 
-Setup creates `.venv`, installs dependencies, creates `.env`, and asks for the
-email and API credentials.
+**macOS/Linux (or manual Windows):**
 
-## Run
-
-```powershell
-.\.venv\Scripts\python.exe -m pytest tests -q
-.\.venv\Scripts\python.exe -m jobhunt run --mock --scorer keyword
-.\run.ps1 -NoSend
-.\run.ps1
+```bash
+python -m venv .venv
+source .venv/bin/activate        # Windows: .\.venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+cp .env.example .env             # Windows: copy .env.example .env
 ```
 
-From Claude Code:
+Then, for everyone:
 
-```text
-/jobhunt
-```
+1. **Test offline** (bundled fake jobs, no key, no network):
 
-This runs `jobhunt.ps1`, creates missing setup automatically, searches up to 80
-new jobs, and sends the digest unless credentials or the email server fail.
+   ```bash
+   python -m jobhunt run --mock --scorer keyword
+   ```
 
-- `-Mock` uses bundled jobs and the offline keyword scorer.
-- `-NoSend` builds output without sending email.
-- `-Limit N` limits the number of jobs sent to the LLM.
-- `-BrowserLatest` merges the newest browser sweep (`results/*/AI-Job-Hunt.csv`).
-- `-NoAts` runs browser boards only (with `-BrowserLatest`/`-BrowserCsv`).
+   Open `out/digest.html` — if you see scored jobs, the install works.
+
+2. **Make it yours** — three files (details in [Configuration](#configuration)):
+   `profile.json` from your resume, `config.yaml` filters, `companies.yaml` boards.
+
+   ```bash
+   python -m jobhunt profile --resume resume.pdf   # creates profile.json
+   ```
+
+3. **Add your AI key** to `.env` (see [Providers](#providers--secrets-env)).
+
+4. **First real run, small and no email:**
+
+   ```bash
+   python -m jobhunt run --limit 10
+   ```
+
+   Check `out/tracker.csv`. Happy? Drop `--limit`, and add `--send` when
+   you've filled in the Gmail settings.
 
 ## Configuration
 
-- `config.yaml`: filters, threshold, limits, board sign-in status, and output paths
-- `companies.yaml`: ATS boards to poll
-- `targets.md`: 100 company career pages for the browser sweep (`jobhunt targets`)
-- `profile.json`: candidate details used for screening and drafting
-- `profile.example.json`: fallback for offline/mock runs
-- `preferences.md` and `cv.md`: source material for the candidate profile
-- `.env`: API keys and Gmail SMTP settings
+Everything tunable lives in files at the project root — no Python edits.
+Keep `cv.md` / `preferences.md` (your source notes) in sync with them.
 
-Secrets and generated state are gitignored.
+| File | What it is | Edit? |
+|---|---|---|
+| `config.yaml` | The brain: title/location/age filters, score threshold, AI batching, caps, board sign-in flags, output paths | **Yes — start here** |
+| `companies.yaml` | Companies to poll: one `{ats, slug, name}` per board | **Yes** |
+| `profile.json` | Your structured resume (skills, experience, target titles). Generated by `jobhunt profile`, then hand-checked | Generated + review |
+| `profile.example.json` | Sample profile used by offline/mock runs until you build yours | Reference |
+| `.env` | Secrets: AI provider + key, Gmail SMTP. **Gitignored — never commit** | **Yes (secret)** |
+| `cv.md`, `preferences.md` | Human-readable source material your `profile.json`/`config.yaml` were derived from | Reference |
+| `targets.md` | 100 company career pages for the optional browser sweep, by priority | Optional |
+| `search-links.md` | Generated browser-search plan (`jobhunt boards --out`) | Generated |
+
+### `config.yaml` — the parts that matter
+
+- `filters.include_titles` / `exclude_titles` — regexes matched against the
+  job **title only**. A title must match ≥1 include and 0 excludes
+  (e.g. `'\bdevops\b'` in, `'\b(staff|principal)\b'` out — seniority is a filter).
+- `filters.locations` + `allow_remote` — accepted cities/countries; remote
+  roles pass the free gate and are judged on India-eligibility later.
+- `filters.max_age_days` — posting-age cutoff (default **14**). Undated
+  postings are kept but flagged *Needs review*, never silently shortlisted.
+- `filters.exclude_gcp_without_aws` — drop GCP-primary roles with no AWS
+  mention (cloud-agnostic and multi-cloud roles survive).
+- `score_threshold` (default 7.0), `max_per_digest` (default 5 drafts).
+- `limits.max_listings` (default 120) — cap on jobs sent to the AI screen.
+  When more pass the filter, a deterministic fit ranking decides which 120.
+- `screen_retries` / `screen_fallback` — if an AI screening batch fails,
+  retry once, then score it with the offline matcher instead of dropping it.
+- `boards:` — which browser boards you're signed into (used by the plan below).
+
+### Adding a company board (`companies.yaml`)
+
+`ats` is one of `greenhouse | lever | ashby | smartrecruiters`; `slug` is the
+board identifier in the company's careers URL (e.g.
+`boards.greenhouse.io/stripe` → `stripe`). **Verify a slug live before
+adding it** — a dead slug is not fatal (it's skipped with a warning), but a
+board reporting 0 jobs every day needs fixing:
+
+```bash
+curl -s -o /dev/null -w "%{http_code}\n" \
+  https://boards-api.greenhouse.io/v1/boards/<slug>/jobs?content=false
+curl -s -o /dev/null -w "%{http_code}\n" \
+  https://api.lever.co/v0/postings/<slug>?mode=json
+curl -s -o /dev/null -w "%{http_code}\n" \
+  https://api.ashbyhq.com/posting-api/job-board/<slug>
+curl -s -o /dev/null -w "%{http_code}\n" \
+  "https://api.smartrecruiters.com/v1/companies/<slug>/postings?limit=1"
+```
+
+Most large Indian employers (Razorpay, PhonePe, BFSI banks…) use
+Workday/custom portals with no public API — those are reachable only through
+the browser sweep (`targets.md`), not `companies.yaml`.
+
+## Running it
+
+```bash
+python -m jobhunt run                     # full run, digest on disk, no email
+python -m jobhunt run --send              # + email the digest (Gmail SMTP in .env)
+python -m jobhunt run --limit 10          # send only 10 jobs to the AI (cheap test)
+python -m jobhunt run --no-draft          # screen everything, skip draft-writing
+python -m jobhunt run --mock --scorer keyword   # offline smoke test, fake jobs
+python -m jobhunt run --browser-latest    # ATS + newest browser sweep (below)
+python -m jobhunt run --browser-csv results/<run-id>/AI-Job-Hunt.csv
+python -m jobhunt run --no-ats --browser-latest   # browser boards only
+```
+
+**Windows wrappers** (from the project root):
+
+```powershell
+.\run.ps1                  # real run + email; logs to logs\
+.\run.ps1 -NoSend          # real run, no email
+.\run.ps1 -Mock            # offline test
+.\run.ps1 -Limit 10        # cap AI jobs while tuning filters
+.\jobhunt.ps1 -BrowserLatest   # broad mode: ATS + newest browser sweep
+.\setup.ps1                # one-time setup (venv + packages + .env prompts)
+```
+
+Every run searches fresh — being emailed a job once never hides it later.
+The only suppression is jobs **you** mark applied (`python -m jobhunt applied
+<job_id>`), which are then skipped across all sources forever.
+
+## Browser boards (optional — LinkedIn, Naukri, etc.)
+
+Public ATS APIs only see companies with open boards. Most Indian hiring
+happens on signed-in boards, so there's an optional browser workflow
+(built for Claude Code + ego(lite); any agent/human following the plan works):
+
+```bash
+# 1. Generate the search plan (one Space per board, filters baked into URLs)
+python -m jobhunt boards --out search-links.md
+
+# 2. Sweep the boards, scoring against cv.md/preferences.md
+#    (Claude Code skill: /jobhunt-research — writes results/<run-id>/AI-Job-Hunt.csv)
+#    Cover the 100 target companies in four runs: docs/run-plan.md
+
+# 3. Merge everything into ONE ranked digest (duplicates across sources merge)
+python -m jobhunt run --browser-latest --send
+```
+
+Rules baked into the skill: never enter passwords or solve CAPTCHAs (skip +
+report instead), never apply or message anyone, already-applied roles are
+marked and not drafted for.
+
+## How scoring works
+
+1. **Free filter** (no AI cost): title regexes → location gate (including
+   “remote, hired in India” evidence inside the JD) → age ≤ `max_age_days` →
+   GCP-without-AWS gate. Thousands of postings become a few dozen candidates.
+2. **Deterministic ranking** (`jobhunt/matcher.py`): skill-lexicon match
+   against your profile (with synonyms — K8s, CICD, IaC…), seniority words,
+   required-years, location. Decides which jobs get the limited AI budget.
+3. **AI screen** (`jobhunt/llm.py`): batched cheap-model calls score each job
+   on a 10-point rubric — core skills 0–4, relevant experience 0–2,
+   seniority/scope 0–2, practical fit 0–1, preferred 0–1 — using your real
+   constraints (locations, remote-hiring country, seniority). Skills absent
+   from your profile earn no points. **If a batch fails, it's retried, then
+   scored by the deterministic matcher** (reason text is flagged
+   `[deterministic]`) — an AI outage degrades quality, never zeroes the digest.
+4. **Shortlist gate:** score ≥ `score_threshold` **and** no unresolved hard
+   constraint. Undated postings and remote roles with unstated hiring country
+   become *Needs review* rows (visible in the CSV/digest, with the reason),
+   never silently drafted for.
+5. **Drafts:** for the top `max_per_digest` jobs, a stronger model writes
+   tailored resume bullets, an honest-gaps list, a cover note, an outreach
+   note, and questions to ask — every claim traced to your profile.
+
+## Outputs
+
+| Path | What |
+|---|---|
+| `out/digest.html` | The digest (also the email body when `--send`) |
+| `out/tracker.csv` | Every candidate with score, reason, breakdown — your tuning feedback loop |
+| `results/<run-id>/AI-Job-Hunt.csv` + `summary.md` | Per-run ranked results (spreadsheet-friendly) |
+| `drafts/<run-id>/` | Per-job draft kits for shortlisted roles |
+| `seen.json` | Tracker store: applied marks + history for `stats`/`followup` (gitignored) |
+| `logs/` | Wrapper-script run logs (`run.ps1`) |
+
+Daily loop: read the digest → apply yourself → `python -m jobhunt applied
+<job_id>` → weekly `python -m jobhunt followup` for quiet applications.
+
+## CLI reference
+
+| Command | Purpose |
+|---|---|
+| `python -m jobhunt run [flags]` | The pipeline (flags in [Running it](#running-it)) |
+| `python -m jobhunt profile --resume <file.pdf\|txt\|md> [--out profile.json]` | Build `profile.json` from a resume |
+| `python -m jobhunt import <results/<run-id>/AI-Job-Hunt.csv>` | Add a browser sweep to the tracker only |
+| `python -m jobhunt boards [--section 1-4] [--cities] [--out search-links.md]` | Browser search plan per board/title family |
+| `python -m jobhunt targets [--section 1-4]` | List `targets.md` companies by priority section |
+| `python -m jobhunt applied <job_id>` | Mark a job applied (after *you* submit it) |
+| `python -m jobhunt followup [--days 7]` | Applications quiet for ≥ N days |
+| `python -m jobhunt stats` | Tracker counts |
+
+Global flag: `--config <path>` (default `config.yaml`). Run everything from
+the project root.
+
+## Providers & secrets (`.env`)
+
+Screening and drafting pick providers/models independently. Slug-level
+precedence: `<STAGE>_PROVIDER` → `LLM_PROVIDER` → anthropic; model:
+`<STAGE>_MODEL` → `<PROVIDER>_MODEL` → built-in default.
+
+| `LLM_PROVIDER` | Key env var | Default screen → draft model | Notes |
+|---|---|---|---|
+| `anthropic` | `ANTHROPIC_API_KEY` | `claude-haiku-4-5` → `claude-sonnet-5` | `ANTHROPIC_BASE_URL` points the SDK at a gateway (e.g. OpenRouter) |
+| `gemini` | `GEMINI_API_KEY` | `gemini-2.0-flash` → same | Generous free tier, no card needed |
+| `groq` | `GROQ_API_KEY` | `llama-3.3-70b-versatile` → same | Fast, free tier |
+| `openai-compatible` | `GROQ_API_KEY` | `gpt-4o-mini` → `gpt-4o` | Any `/chat/completions` endpoint via `LLM_BASE_URL` |
+| `ollama` | — | `llama3.1` → same | Fully local (`ollama serve`), no key/cost |
+
+Email (optional): `SMTP_HOST/PORT/USER/PASS`, `MAIL_TO`. Gmail needs an
+**App Password** (2-Step Verification on):
+[myaccount.google.com/apppasswords](https://myaccount.google.com/apppasswords).
+
+> Privacy: screening sends your `profile.json` + truncated job descriptions
+> to the provider you configure. `.env`, `profile.json`, and `seen.json`
+> are gitignored — keep them out of git and screenshots.
+
+## Scheduling
+
+**Windows:** register `run.ps1` yourself with Task Scheduler:
+
+```powershell
+schtasks /Create /TN "JobHunt Daily" /SC DAILY /ST 07:00 `
+  /TR "powershell.exe -NoProfile -ExecutionPolicy Bypass -File \"$PWD\run.ps1\""
+```
+
+Change/remove with `schtasks /Change … /ST 06:30` / `schtasks /Delete …`.
+**Cloud:** a GitHub Actions cron on your fork works too (same
+`python -m jobhunt run --send`, secrets via Actions secrets). Use **one**
+scheduler only — each keeps its own `seen.json` and would double-email you.
 
 ## Project structure
 
 ```text
-jobhunt/           Python pipeline (fetch, boards, dedupe, prefilter, llm, digest, report)
-tests/             Offline unit tests
-tools/             Resume/PDF helper
-docs/run-plan.md   Four-run plan for the 100 target companies
-search-links.md    Generated board search plan (`jobhunt boards --out ...`)
-config.yaml        Filters, thresholds, boards, limits
-companies.yaml     ATS boards
-targets.md         Company career pages (browser sweep)
-run.ps1            Windows run entry point
-setup.ps1          One-time environment setup
+jobhunt/            Python package (the pipeline)
+  fetch.py          ATS adapters (Greenhouse/Lever/Ashby/SmartRecruiters), two-phase fetch
+  prefilter.py      free title/location/age/cloud gates + Needs-review reasons
+  matcher.py        deterministic fit scorer (pre-ranking + offline fallback)
+  llm.py            AI screen (5-dim rubric) + draft kits + offline scorer
+  providers.py      anthropic / gemini / groq / openai-compatible / ollama clients
+  dedupe.py         cross-source duplicate merging (indexed, near-linear)
+  boards.py         browser search-plan + targets.md parsing (offline)
+  browser_source.py results/*.csv import (browser sweep → pipeline)
+  report.py         results/<run-id>/ + drafts/<run-id>/ writers
+  digest.py mailer.py store.py   email digest · SMTP · seen.json tracker
+  cli.py            every subcommand · mock.py: offline fixtures
+tests/              offline unit tests (119) — no network, no keys
+tools/              create_resume_pdf.py helper
+docs/               getting-started.md (zero-to-running) · run-plan.md (4-run sweep plan)
+.claude/            optional Claude Code slash command + /jobhunt-research skill
+archive/            one-off research artifacts (2026-12-14) — not used by the pipeline
+setup.ps1 run.ps1 jobhunt.ps1   Windows entry points
+config.yaml companies.yaml profile.example.json .env.example   your inputs (see Configuration)
+cv.md preferences.md targets.md search-links.md                your source notes / generated plan
+out/ results/ drafts/ logs/ seen.json profile.json              generated state (gitignored)
 ```
 
-## Commands
+## Troubleshooting
 
-| Command | Purpose |
+| Symptom | Cause → fix |
 |---|---|
-| `python -m jobhunt run --mock --scorer keyword` | Offline smoke test |
-| `python -m jobhunt run --send` | Real run with email |
-| `python -m jobhunt run --browser-latest --send` | Broad run: ATS + newest browser sweep, one digest |
-| `python -m jobhunt boards [--section N] [--out search-links.md]` | ego(lite) search plan per board/title family |
-| `python -m jobhunt targets [--section N]` | List targets.md companies by priority section |
-| `python -m jobhunt import <research.csv>` | Add a browser sweep to the tracker only |
-| `python -m jobhunt profile --resume resume.pdf` | Rebuild `profile.json` |
-| `python -m jobhunt applied <job_id>` | Mark a job as applied (after submitting it yourself) |
-| `python -m jobhunt followup [--days 7]` | Nudge list: applications quiet for >= N days |
-| `python -m jobhunt stats` | Show tracker statistics |
+| `prefilter: N -> 0` | Filters too tight → loosen `include_titles`, add locations, check `max_age_days` |
+| Everything scores 3–5 | Wrong jobs reach the AI → tighten `exclude_titles` (seniority, discipline) |
+| Digest empty but CSV has 7–9s | Those are *Needs review* (undated / remote country unstated) — verify and open manually, or fix the listing data |
+| Reasons say `[deterministic]` | AI screen failed for that batch and used the offline matcher → check provider key/model; scores are indicative, re-run to get AI scores |
+| `… returned no text (stop_reason='max_tokens')` | Reasoning model spent its budget thinking → retry (automatic), raise stage ceilings in `llm.py`, or pick a non-reasoning model |
+| `<PROVIDER>_API_KEY is not set` | `.env` missing/blank, or wrong provider selected → check `.env` at project root and `LLM_PROVIDER` |
+| HTTP 404 next to a company | Dead/migrated slug → verify (above) and update `companies.yaml` |
+| Board reports 0 every run | Slug died or board is empty → verify; ATS exits 0 jobs silently otherwise |
+| `gemini HTTP 404` | Model id retired → update `<PROVIDER>_MODEL` in `.env` |
+| SMTP “Username and Password not accepted” | Using your login password → use a 16-char **App Password** |
+| PowerShell: “running scripts is disabled” | `Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass` |
+| `No module named jobhunt` | Wrong directory or venv not active → run from project root, activate `.venv` |
+| Very few candidates today | Normal on a quiet day: fresh (≤14d) ATS postings in your locations are genuinely scarce — run the browser sweep for volume |
 
 ## Development
 
-```powershell
-.\.venv\Scripts\python.exe -m pytest tests -q
+```bash
+python -m pytest                      # 119 offline tests (pyproject sets testpaths)
+python -m jobhunt run --mock --scorer keyword   # full pipeline on fixtures, no network
 ```
+
+- **Parsers are pure** (`parse_*` take decoded JSON) — that's what makes the
+  offline tests/mock exercise the real code path. Keep it that way.
+- **Adding an ATS:** implement `parse_<ats>(slug, company, body) -> list[Job]`
+  in `fetch.py`, register it in `ENDPOINTS` (light list → `fetch_job_detail`
+  hydration if the list endpoint omits JD text), add a verified slug to
+  `companies.yaml`, and add parser tests with a saved fixture shape.
+- **Adding a provider:** subclass `Provider` in `providers.py`, register in
+  `PROVIDERS`/`DEFAULT_MODELS`.
+- Ground rule: **the tool never submits applications** — keep it that way.
+
+## License
+
+Personal project, shared for reference and personal use. No license file yet —
+all rights reserved by the author; please ask before redistributing.

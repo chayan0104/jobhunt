@@ -215,6 +215,52 @@ def test_lever_jobs_are_not_refetched_for_detail():
     assert fetch_job_detail(j, session=_Boom()) is j
 
 
+# ------------------------------------------------------------- dedupe perf --
+
+def test_dedupe_of_a_full_board_fetch_is_not_quadratic():
+    """Regression: pairwise dedupe over ~7,700 postings (canonical_url +
+    _norm per pair) hung the run for 20+ minutes. Indexed buckets must
+    chew through thousands of jobs in well under a second each batch."""
+    import time
+    from jobhunt.dedupe import dedupe
+    jobs = [Job(job_id=f"greenhouse:c{i%35}:{i}", ats="greenhouse",
+                company=f"Co{i % 35}", title=f"Engineer {i}",
+                location="Remote - India", url=f"https://e.co/{i}",
+                description="Terraform Kubernetes AWS pipelines")
+            for i in range(3000)]
+    # sprinkle exact cross-source duplicates (same URL, browser copy)
+    jobs += [Job(job_id=f"browser:linkedin:J{i}", ats="browser:linkedin",
+                 company="Co1", title="DevOps Engineer", location="Remote - India",
+                 url=f"https://e.co/{i}", description="Terraform Kubernetes AWS pipelines")
+             for i in range(0, 3000, 500)]
+    t0 = time.time()
+    unique, removed = dedupe(jobs)
+    assert time.time() - t0 < 5.0
+    assert removed == 6
+    assert len(unique) == 3000
+
+
+def test_light_jobs_with_empty_descriptions_do_not_merge_on_title():
+    """Two-phase fetch lists GH/SR jobs without JD bodies. Distinct
+    requisitions sharing company+title+location must survive dedupe until
+    hydration gives the similarity guard real text to compare."""
+    from jobhunt.dedupe import dedupe
+    a = Job(job_id="greenhouse:stripe:1", ats="greenhouse", company="Stripe",
+            title="DevOps Engineer", location="Remote - India",
+            url="https://e.co/1", description="", requisition_id="REQ-1")
+    b = Job(job_id="greenhouse:stripe:2", ats="greenhouse", company="Stripe",
+            title="DevOps Engineer", location="Remote - India",
+            url="https://e.co/2", description="", requisition_id="REQ-2")
+    unique, removed = dedupe([a, b])
+    assert removed == 0 and len(unique) == 2
+    # Same canonical URL is still a hard-key merge even with no JD text.
+    c = Job(job_id="browser:linkedin:J1", ats="browser:linkedin", company="Stripe",
+            title="DevOps Engineer", location="Remote - India",
+            url="https://e.co/1?utm_source=feed", description="x")
+    unique, removed = dedupe([a, c])
+    assert removed == 1 and len(unique) == 1
+
+
 # ----------------------------------------------- anthropic empty-text guard --
 
 def test_anthropic_empty_text_reply_becomes_llmerror(monkeypatch):

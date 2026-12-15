@@ -50,10 +50,18 @@ def _tokens(text: str) -> set[str]:
 
 def _similar(a: Job, b: Job) -> bool:
     """Description overlap guards the company+title+location key: two distinct
-    requisitions share a title all the time, but not a JD."""
+    requisitions share a title all the time, but not a JD.
+
+    Empty description on either side means NO merge on this key (return
+    False). Two-phase fetching lists Greenhouse/SmartRecruiters jobs
+    without JD bodies, so "no evidence to contradict" would merge every
+    distinct requisition that shares a title+location — at 7,700 fetched
+    postings that collapsed ~1,400 distinct roles. URL/requisition merges
+    (hard keys) are unaffected, and cli.py re-runs dedupe after JD
+    hydration, when the guard can do its job again."""
     ta, tb = _tokens(a.description), _tokens(b.description)
     if not ta or not tb:
-        return True  # nothing to contradict the merge; caller already matched hard keys
+        return False
     return len(ta & tb) / max(len(ta | tb), 1) >= 0.5
 
 
@@ -87,33 +95,52 @@ def _merge_into(dst: Job, src: Job) -> Job:
 
 
 def dedupe(jobs: list[Job]) -> tuple[list[Job], int]:
-    """Merge duplicates within one run. Returns (unique_jobs, removed_count)."""
+    """Merge duplicates within one run. Returns (unique_jobs, removed_count).
+
+    Indexed buckets instead of a pairwise scan: the old O(n^2) loop called
+    canonical_url() + three _norm() regexes for every pair, which over
+    ~7,700 fetched postings is ~30M pairs — the run spent most of its wall
+    clock there, not fetching. Semantics are unchanged: same merge keys in
+    the same priority order, first kept job wins.
+    """
     out: list[Job] = []
     removed = 0
+    by_url: dict[str, Job] = {}
+    by_req: dict[tuple[str, str], Job] = {}
+    by_title: dict[tuple[str, str, str], list[Job]] = {}
+
+    def _index(kept: Job) -> None:
+        cu = canonical_url(kept.url)
+        if cu:
+            by_url.setdefault(cu, kept)
+        if kept.requisition_id:
+            by_req.setdefault((_norm(kept.company), kept.requisition_id), kept)
+        key = (_norm(kept.company), _norm(kept.title), _norm(kept.location))
+        by_title.setdefault(key, []).append(kept)
+
     for job in jobs:
         job.source_urls = list(dict.fromkeys(job.source_urls + ([job.url] if job.url else [])))
         if not job.sources and job.ats:
             job.sources = [job.ats]
         hit = None
-        for kept in out:
-            cu, ku = canonical_url(job.url), canonical_url(kept.url)
-            if cu and cu == ku:
-                hit = kept
-                break
-            req_j = job.requisition_id or ""
-            req_k = kept.requisition_id or ""
-            if req_j and req_j == req_k and _norm(job.company) == _norm(kept.company):
-                hit = kept
-                break
-            if (_norm(job.company) == _norm(kept.company)
-                    and _norm(job.title) == _norm(kept.title)
-                    and _norm(job.location) == _norm(kept.location)
-                    and _similar(job, kept)):
-                hit = kept
-                break
+        cu = canonical_url(job.url)
+        if cu and cu in by_url:
+            hit = by_url[cu]
+        if hit is None and job.requisition_id:
+            hit = by_req.get((_norm(job.company), job.requisition_id))
+        if hit is None:
+            key = (_norm(job.company), _norm(job.title), _norm(job.location))
+            for kept in by_title.get(key, []):
+                if _similar(job, kept):
+                    hit = kept
+                    break
         if hit is None:
             out.append(job)
+            _index(job)
         else:
             _merge_into(hit, job)
             removed += 1
+            # A merge can promote the source's official URL onto the survivor;
+            # index it so later copies of that URL still find this job.
+            _index(hit)
     return out, removed

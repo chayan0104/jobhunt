@@ -174,6 +174,13 @@ def cmd_run(args) -> int:
         # re-run the (free) gates with the JD visible — the GCP-only gate and
         # the India-remote description hint can only work on real text.
         hydrate(jobs)
+        # Second dedupe pass with JD bodies visible: cross-source copies
+        # (ATS light job + board slim row) whose descriptions only became
+        # comparable after hydration can now merge on evidence.
+        jobs, dupes2 = dedupe(jobs)
+        dupes_removed += dupes2
+        if dupes2:
+            print(f"  dedupe after hydration: merged {dupes2} more duplicate(s)")
         jobs = prefilter(jobs, filters)
         if len(jobs) < passed_filters:
             print(f"  re-filter after JD hydration dropped {passed_filters - len(jobs)} "

@@ -6,9 +6,10 @@
 #   .\run.ps1 -Mock            offline fixtures, keyword scorer, no email
 #   .\run.ps1 -Limit 10        cap LLM jobs while tuning filters
 #
-# Scheduling: .\schedule.ps1 registers this daily. OR use the GitHub Actions
-# workflow (.github/workflows/daily.yml) instead — pick ONE scheduler: they
-# keep separate dedupe stores (seen.json) and would email overlapping jobs.
+# Scheduling: register this script daily with Windows Task Scheduler
+# (see "Make it run itself" in docs/getting-started.md). Use ONE scheduler
+# only — a second one would keep a separate seen.json store and email
+# overlapping jobs.
 param(
   [switch]$NoSend,
   [switch]$Mock,

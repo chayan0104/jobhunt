@@ -327,45 +327,32 @@ python -m jobhunt run --send
 
 ## Step 12 — Make it run itself every morning
 
-This is the part that turns it from a script into an agent. GitHub will run it
-for you on a schedule, for free, with your laptop closed.
+This is the part that turns it from a script into an agent. On Windows,
+register `run.ps1` with Task Scheduler — one command, run it yourself from
+the project root (adjust the time / path):
 
-1. Push your `config.yaml` and `companies.yaml` changes to your fork.
-   **`.env`, `profile.json`, your resume and `seen.json` are all gitignored and
-   will not be pushed** — that's deliberate. Nothing personal enters git, so a
-   public fork is fine. Your key and profile go in as secrets in the next step,
-   and `seen.json` is carried between runs by GitHub's cache.
+```powershell
+schtasks /Create /TN "JobHunt Daily" /SC DAILY /ST 07:00 `
+  /TR "powershell.exe -NoProfile -ExecutionPolicy Bypass -File \"$PWD\run.ps1\""
+```
 
-2. In your fork: **Settings → Secrets and variables → Actions**.
+That runs the full pipeline + email digest every day at 07:00. Logs land in
+`logs\run-<timestamp>.log`; if a run fails, `run.ps1` emails you a FAILED
+notice with the log attached, so it never dies silently overnight.
 
-   Add these under **Secrets**:
+To change the time: `schtasks /Change /TN "JobHunt Daily" /ST 06:30`.
+To remove it: `schtasks /Delete /TN "JobHunt Daily" /F`.
 
-   | Secret | Value |
-   |---|---|
-   | `PROFILE_JSON` | the entire contents of your local `profile.json`, pasted |
-   | `GEMINI_API_KEY` | your key (or `GROQ_API_KEY` / `ANTHROPIC_API_KEY`) |
-   | `SMTP_USER` | your Gmail address |
-   | `SMTP_PASS` | your 16-character App Password |
-   | `MAIL_TO` | where the digest should go |
+> **Use one scheduler only.** If you also set up a cloud scheduler (e.g. a
+> GitHub Actions cron on your fork), each scheduler keeps its own `seen.json`
+> tracker store and you would get overlapping emails. Pick local *or* cloud.
 
-   And these under **Variables**:
-
-   | Variable | Value |
-   |---|---|
-   | `LLM_PROVIDER` | `gemini` |
-   | `SCREEN_MODEL` | `gemini-3.5-flash-lite` |
-   | `DRAFT_MODEL` | `gemini-3.6-flash` |
-
-3. Go to the **Actions** tab and enable workflows (forks start with them off).
-
-4. Test it now instead of waiting for tomorrow: **Actions → daily job digest →
-   Run workflow**, tick **dry_run**, and run it. That builds the digest and
-   uploads it as a downloadable artifact without emailing anyone.
-
-5. If that's green, you're done. It runs at **06:00 IST every weekday**.
-
-To change the time, edit the `cron` line in `.github/workflows/daily.yml`. It's
-in UTC, so subtract 5 hours 30 minutes from your intended IST time.
+Prefer running it in the cloud with your laptop closed? That needs a small
+workflow file on your fork that calls `python -m jobhunt run --send` on a
+cron, with your `.env` values and `profile.json` contents supplied as Actions
+secrets and `seen.json` carried between runs via the Actions cache. The
+pipeline itself needs no changes for that — every secret it reads comes from
+`.env`, and `profile.json` is just a file the run loads.
 
 ---
 
@@ -380,11 +367,11 @@ python -m jobhunt stats
 
 `out/tracker.csv` opens in Excel or Google Sheets.
 
-`seen.json` means you're never shown the same job twice. Don't delete it unless
-you want to start over. It's gitignored, so it stays on your machine — and in
-GitHub Actions it's kept in the cache between runs. If you pause the schedule
-for more than a week the cache expires and you'll be re-shown some older jobs
-once; that's the only downside, and it's harmless.
+`seen.json` is your application tracker store. Every run searches fresh — being
+emailed a job once never hides it from the next run — *except* jobs you mark
+with `applied`, which are suppressed across all sources from then on. Don't
+delete `seen.json` unless you want to lose your tracker history (`stats` and
+`followup` read from it). It's gitignored, so it stays on your machine.
 
 ---
 
