@@ -1,0 +1,76 @@
+# Boards to poll. One entry per company.
+#
+#   ats:   greenhouse | lever | ashby | smartrecruiters
+#   slug:  the company's board identifier (NOT its domain)
+#   name:  whatever you want to see in the digest
+#
+# Every slug below was verified live against its public ATS endpoint on
+# 2026-12-14 (HTTP 200). Companies migrate between vendors and slugs go dead;
+# a dead slug is not fatal — fetch_board prints the HTTP status and returns [],
+# so watch the per-board counts: a board reporting 0 every day needs fixing.
+#   https://boards-api.greenhouse.io/v1/boards/<slug>/jobs?content=true
+#   https://api.lever.co/v0/postings/<slug>?mode=json
+#   https://api.ashbyhq.com/posting-api/job-board/<slug>?includeCompensation=true
+#   https://api.smartrecruiters.com/v1/companies/<slug>/postings?limit=100&offset=<n>
+#
+# Merged from: the PWP kit's example boards + targets.md priorities (BFSI /
+# FinTech / Cloud-SaaS). Indian BFSI firms on targets.md mostly hire via
+# Workday/custom portals with no public ATS API — those stay in targets.md
+# for the optional browser mode (docs/browser-mode/); they cannot be polled
+# by this pipeline. Add a board here whenever you confirm its slug.
+
+companies:
+  # --- India product / SaaS (high DevOps/SRE volume, India hiring) ---
+  - {ats: greenhouse, slug: groww,      name: Groww}
+  - {ats: greenhouse, slug: inmobi,     name: InMobi}
+  - {ats: greenhouse, slug: slice,      name: Slice}
+  - {ats: lever,      slug: cred,       name: CRED}
+  - {ats: lever,      slug: zeta,       name: Zeta}
+  - {ats: lever,      slug: meesho,     name: Meesho}
+  - {ats: greenhouse, slug: jfrog,      name: JFrog}
+
+  # --- Global product / platform (remote-friendly; the location gate and
+  #     the LLM screen keep only India-eligible / target-city roles) ---
+  - {ats: greenhouse, slug: stripe,     name: Stripe}
+  - {ats: greenhouse, slug: databricks, name: Databricks}
+  - {ats: greenhouse, slug: cloudflare, name: Cloudflare}
+  - {ats: greenhouse, slug: figma,      name: Figma}
+  - {ats: greenhouse, slug: dropbox,    name: Dropbox}
+  - {ats: greenhouse, slug: coinbase,   name: Coinbase}
+  - {ats: greenhouse, slug: reddit,     name: Reddit}
+  - {ats: greenhouse, slug: zscaler,    name: Zscaler}
+  - {ats: greenhouse, slug: datadog,    name: Datadog}
+  - {ats: greenhouse, slug: gitlab,     name: GitLab}
+  - {ats: greenhouse, slug: mongodb,    name: MongoDB}
+  - {ats: greenhouse, slug: elastic,    name: Elastic}
+  - {ats: lever,      slug: voleon,     name: Voleon}
+
+  # --- Ashby boards ---
+  - {ats: ashby,      slug: openai,     name: OpenAI}
+  - {ats: ashby,      slug: ramp,       name: Ramp}
+  - {ats: ashby,      slug: linear,     name: Linear}
+  - {ats: ashby,      slug: vanta,      name: Vanta}
+  - {ats: ashby,      slug: replit,     name: Replit}
+  - {ats: ashby,      slug: mercor,     name: Mercor}
+
+  # --- added 2026-12-14: live-probed (HTTP 200, DevOps-family titles present) ---
+  - {ats: greenhouse, slug: okta,       name: Okta}
+  - {ats: greenhouse, slug: twilio,     name: Twilio}
+  - {ats: ashby,      slug: perplexity, name: Perplexity}
+
+  # --- added 2026-12-15: live-probed the same day (HTTP 200 + DevOps-family
+  # titles counted). Two-phase fetch keeps these cheap: the light list is
+  # filtered before any JD body is downloaded, so a 718-job board only
+  # costs detail calls for the handful of survivors. ---
+  - {ats: ashby,      slug: supabase,   name: Supabase}    # 9 platform-engineer titles; remote-friendly
+  - {ats: ashby,      slug: attio,      name: Attio}       # Senior Platform Engineer roles
+  - {ats: greenhouse, slug: anthropic,  name: Anthropic}   # 10 devops-family hits (mostly US-located; gate handles)
+  - {ats: greenhouse, slug: discord,    name: Discord}     # small board (27 jobs), QA/DevOps title present
+
+  # --- SmartRecruiters (fourth ATS, added 2026-12-15): the only public API
+  # where large India employers appear — Freshworks (112 postings, incl.
+  # Site Reliability) and Swiggy (141) probed live. Most other Indian
+  # employers (Razorpay, PhonePe, Zoho, big IT services) return 0 postings
+  # here; they stay reachable only via the browser sweep in targets.md. ---
+  - {ats: smartrecruiters, slug: freshworks, name: Freshworks}
+  - {ats: smartrecruiters, slug: swiggy,     name: Swiggy}

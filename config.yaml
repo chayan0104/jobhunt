@@ -1,0 +1,139 @@
+# jobhunt configuration — tailored to Chayan Samanta from cv.md + preferences.md.
+# Everything tunable lives here — no editing Python.
+#
+# Tune `filters` first. It is deterministic, free, and it is what keeps the
+# LLM bill small: roughly 2000 raw postings -> a few dozen candidates before a
+# single token is spent.
+#
+# Source of truth: preferences.md (target roles, locations, seniority) and
+# cv.md (5+ years, DevOps/DevSecOps, BFSI). Keep the three in sync.
+
+filters:
+  # Title regexes, matched case-insensitively against the job title only.
+  # A title must match at least one include AND zero excludes.
+  include_titles:
+    - '\bdevops\b.*\bengineer\b'
+    - '\bengineer\b.*\bdevops\b'
+    - '\bdevsecops\b'
+    - '\bdevops\b'
+    - 'site reliability engineer'
+    - '\bsre\b'
+    - '\bplatform engineer\b'
+    - '\bplatform\b.*\bengineer\b'
+    - '\bcloud\b.*\bengineer\b'
+    - '\bengineer\b.*\bcloud\b'
+    - '\binfrastructure engineer\b'
+    - '\bcloud infrastructure\b'
+    - '\brelease engineer\b'
+    - '\bsystems engineer\b'
+    # Added 2026-12-15: common Indian/global title variants for the same
+    # work (verified against live boards — these titles exist in volume and
+    # the old list missed them, shrinking the funnel before scoring).
+    - '\bsite reliability\b'
+    - '\bcloud operations\b'
+    - '\bproduction engineer\b'
+    - '\bci/cd\b.*\bengineer\b'
+    - '\bkubernetes\b.*\bengineer\b'
+    - '\baws\b.*\bengineer\b'
+    - '\bengineer\b.*\baws\b'
+    - '\binfrastructure\b.*\bengineer\b'
+
+  # Anything matching these is dropped even if an include matched.
+  # Senior IS included on purpose: at 5+ years a Senior DevOps role is the
+  # target, unlike the original generic kit which excluded it. Staff /
+  # Principal / management are out (individual-contributor preference).
+  exclude_titles:
+    - '\b(staff|principal|distinguished|fellow|architect)\b'      # too senior
+    - '\b(director|vp|vice president|head of|chief|cto)\b'
+    - '\b(manager|management)\b'                                  # people-management track
+    - '\b(intern|internship|apprentice|trainee)\b'                # too junior
+    - '\b(sales|account executive|marketing|recruit|support|success)\b'
+    - '\b(frontend|front-end|ios|android|mobile|game|designer)\b' # wrong discipline
+    - '\b(data scientist|machine learning scientist|research scientist)\b'
+    - '\b(qa|quality assurance|sdet|test engineer|automation test|manual test)\b'  # testing roles, not DevOps
+    - '\bmlops\b'                        # ML platform: no evidence in profile
+    - '\b(software|backend|back-end|full-stack|fullstack)\b.*\bengineer\b'  # app-dev roles, not DevOps
+    - '\bengineer\b.*\b(backend|back-end|frontend|front-end)\b'
+
+  # Substrings matched against "<location> <title>", case-insensitive.
+  # From preferences.md: Remote (India), Kolkata, Bengaluru, Hyderabad,
+  # Pune, Chennai, Mumbai, NCR (Gurugram, Noida, Delhi).
+  locations:
+    - kolkata
+    - bangalore
+    - bengaluru
+    - hyderabad
+    - pune
+    - chennai
+    - mumbai
+    - gurugram
+    - gurgaon
+    - noida
+    - delhi
+    - india
+
+  # If true, anything reading as remote passes the location gate.
+  # NOTE: this lets "Remote - Global" through the free gate; the LLM screen
+  # then penalises roles that do not hire in India (preferences.md requires
+  # India remote-hiring eligibility). That split is deliberate and cheap.
+  allow_remote: true
+
+  # Drop postings older than this. Set to null to disable.
+  # Standing rule: ONLY the last 14 days, on every run.
+  max_age_days: 14
+
+  # AWS-first: drop GCP-primary roles — GCP/Google Cloud (or GKE) named in the
+  # title/JD/skills and AWS never mentioned. Cloud-agnostic DevOps roles and
+  # AWS+GCP multi-cloud roles are kept. Set false to disable the gate.
+  exclude_gcp_without_aws: true
+
+# --- LLM stages -------------------------------------------------------------
+screen_batch_size: 8      # jobs per screening call. Higher = cheaper, sloppier.
+screen_retries: 1         # retry a failed screening batch once before fallback
+screen_fallback: true     # failed/omitted batches get deterministic matcher scores
+                          # (matcher.py) instead of being dropped unscored
+screen_jd_chars: 1400     # JD truncation for screening
+draft_jd_chars: 6000      # JD truncation for drafting
+score_threshold: 7.0      # below this, no draft and no digest slot
+max_per_digest: 5         # hard cap on expensive draft calls per run
+
+# --- paths ------------------------------------------------------------------
+companies_file: companies.yaml
+profile_file: profile.json
+seen_file: seen.json
+digest_file: out/digest.html
+tracker_csv: out/tracker.csv
+
+# --- broad search: signed-in boards + run limits (preferences.md) -----------
+# `python -m jobhunt boards` builds the ego(lite) plan from this section:
+# one Space per board, >=1 search per title family per available board.
+# Sign in inside ego(lite), flip signed_in, and the board joins the plan.
+# Indeed stays try-once: skip + report on Cloudflare/CAPTCHA, never bypass.
+experience_filter: [4, 8]   # years, used in Foundit/Naukri/Shine search URLs
+
+boards:
+  linkedin:  {signed_in: true}
+  naukri:    {signed_in: true}
+  foundit:   {signed_in: true}
+  shine:     {signed_in: true}
+  instahyre: {signed_in: true}
+  indeed:    {signed_in: true}
+  cutshort:  {signed_in: true}   # optional boards: enable when signed in
+  wellfound: {signed_in: true}
+  hirist:    {signed_in: true}
+  glassdoor: {signed_in: true}
+
+limits:
+  max_listings: 120       # unique potentially-relevant listings per run (preferences.md;
+                          # raised 80 -> 120 on 2026-12-15: deterministic pre-ranking now
+                          # spends the LLM budget on the best fits, so a larger cap
+                          # buys coverage without buying junk)
+  max_age_days: 14         # mirrors filters.max_age_days; kept here for the browser plan
+  draft_count: 5          # == max_per_digest
+  company_pages_share: 0.25   # max share of the listing budget for targets.md pages
+
+browser:
+  # true = every `run` also merges the newest results/*/AI-Job-Hunt.csv
+  # (the /jobhunt-research sweep). Default false: use --browser-latest
+  # explicitly so a stale sweep never re-enters a daily digest unnoticed.
+  auto_include_latest: false
