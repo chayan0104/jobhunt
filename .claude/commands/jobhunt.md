@@ -1,18 +1,24 @@
 ---
-description: Run the complete automatic job-search pipeline (ATS + browser boards)
-allowed-tools: Bash(powershell.exe:*)
+description: Run the complete automatic job-search pipeline (ATS + browser boards + email)
+allowed-tools: Bash(*)
 ---
 
-Run this from the project root. Broad mode merges the newest ego(lite) browser
-sweep (LinkedIn/Naukri/Foundit/Shine/Instahyre, from /jobhunt-research) into
-the same ranked digest when one exists:
+Run this from the project root. It executes the complete pipeline (fetch, filter, LLM screen, draft, digest, and email delivery via SMTP) across bash, PowerShell, or Claude Code without manual intervention:
 
 ```text
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\jobhunt.ps1 -BrowserLatest
+./jobhunt.sh
 ```
 
-If no `results/*/AI-Job-Hunt.csv` exists yet, run the plain ATS pipeline
-instead (drop `-BrowserLatest`) and say the browser boards were not swept.
+With browser sweep option (merges the newest ego(lite) research sweep from `/jobhunt-research` into the same ranked digest):
+
+```text
+./jobhunt.sh --browser-latest
+```
+
+To run offline in mock mode:
+```text
+./jobhunt.sh --mock
+```
 
 Do not ask the user questions. Do not apply to or submit any job.
-Report the command result, digest location, shortlist count, and any errors.
+Report the command result, digest location, shortlist count, and email status.

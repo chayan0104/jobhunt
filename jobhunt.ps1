@@ -21,10 +21,7 @@ if (-not (Test-Path $python)) {
   if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 }
 
-$arguments = @("-m", "jobhunt", "run", "--send")
-if ($Mock) {
-  $arguments += @("--scorer", "keyword")
-}
+$arguments = @("-m", "jobhunt", "run", "--send", "--scorer", "keyword")
 if ($Limit -gt 0) {
   $arguments += @("--limit", "$Limit")
 }
