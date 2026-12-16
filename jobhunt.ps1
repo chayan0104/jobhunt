@@ -6,7 +6,6 @@
 #   .\jobhunt.ps1 -NoAts -BrowserLatest  browser boards only
 param(
   [switch]$Mock,
-  [switch]$NoSend,
   [switch]$BrowserLatest,
   [switch]$NoAts,
   [string]$BrowserCsv,
@@ -22,11 +21,9 @@ if (-not (Test-Path $python)) {
   if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 }
 
-$arguments = @("-m", "jobhunt", "run")
+$arguments = @("-m", "jobhunt", "run", "--send")
 if ($Mock) {
-  $arguments += @("--mock", "--scorer", "keyword")
-} elseif (-not $NoSend) {
-  $arguments += "--send"
+  $arguments += @("--scorer", "keyword")
 }
 if ($Limit -gt 0) {
   $arguments += @("--limit", "$Limit")
