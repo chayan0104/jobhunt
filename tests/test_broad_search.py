@@ -37,7 +37,7 @@ def job(**kw) -> Job:
 
 def test_search_urls_carry_the_board_filters():
     li = boards.search_url("linkedin", "DevOps Engineer", "India")
-    assert "linkedin.com/jobs/search" in li and "f_TPR=r1209600" in li  # past 14 days
+    assert "linkedin.com/jobs/search" in li and "f_TPR=r1209600" in li  # past 7 days
     assert "fromage=14" in boards.search_url("indeed", "DevOps Engineer", "Pune")
     assert "experienceRanges=4~8" in boards.search_url("foundit", "DevOps Engineer")
     assert boards.search_url("naukri", "AWS DevOps Engineer").startswith(

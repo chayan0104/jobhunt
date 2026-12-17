@@ -1,4 +1,4 @@
-// LinkedIn sweep: 9 title families, past 14 days, extract visible listings to JSONL
+// LinkedIn sweep: 9 title families, past 7 days, extract visible listings to JSONL
 const fs = await import("node:fs/promises");
 const OUT = "D:/AI/job-agent/results/sweep-2026-12-17/linkedin.jsonl";
 

@@ -41,7 +41,7 @@ Sources, from `preferences.md`:
 
 | Source | Scope |
 |---|---|
-| LinkedIn | Target titles, Remote and Hybrid, past 14 days. No salary filter. |
+| LinkedIn | Target titles, Remote and Hybrid, past 7 days. No salary filter. |
 | Naukri, Foundit, Shine | Target titles, 4 to 8 years, Remote/Hybrid and target cities, freshest first. Only if signed in. |
 | Instahyre | Matched opportunities, then title searches. |
 | Cutshort, Wellfound, Hirist, Glassdoor India | Only if signed in. Lower priority. |

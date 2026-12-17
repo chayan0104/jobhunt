@@ -45,7 +45,7 @@ TARGET_CITIES = ["Kolkata", "Bengaluru", "Hyderabad", "Pune", "Chennai",
 # try-once) is listed in the plan as skipped, never silently searched.
 BOARD_DEFAULTS: dict[str, dict] = {
     "linkedin":  {"label": "LinkedIn", "space": "A", "signed_in": True,
-                  "note": "Remote + Hybrid, past 14 days. No salary filter "
+                  "note": "Remote + Hybrid, past 7 days. No salary filter "
                           "(most Indian listings publish none)."},
     "naukri":    {"label": "Naukri", "space": "E", "signed_in": True,
                   "note": "Experience 4-8 years, freshest first."},
@@ -88,7 +88,7 @@ def search_url(board: str, title: str, location: str = "India",
     lo, hi = experience
     if board == "linkedin":
         return (f"https://www.linkedin.com/jobs/search/?keywords={_enc(title)}"
-                f"&location={_enc(location)}&f_TPR=r1209600")  # past 14 days
+                f"&location={_enc(location)}&f_TPR=r1209600")  # past 7 days
     if board == "indeed":
         return (f"https://in.indeed.com/jobs?q={_enc(title)}"
                 f"&l={_enc(location)}&fromage=14")

@@ -39,7 +39,7 @@
 
 ## Job boards (I am signed in to all five)
 
-- LinkedIn: signed in. Remote and Hybrid, past 14 days, no salary filter.
+- LinkedIn: signed in. Remote and Hybrid, past 7 days, no salary filter.
 - Naukri: signed in. Experience 4 to 8 years, freshest first.
 - Shine: signed in. Experience 4 to 8 years, freshest first.
 - Foundit: signed in. Experience 4 to 8 years, freshest first.
@@ -54,7 +54,7 @@ Rules for all boards:
 
 ## How long and how much to search
 
-- Posting window: Last 14 days only, on every run. Keep undated listings only as "Needs review."
+- Posting window: Last 7 days only, on every run. Keep undated listings only as "Needs review."
 - Maximum unique, potentially relevant listings to inspect: 120 across all sources. (Raised from 80 on 2026-12-15 — deterministic pre-ranking spends the LLM budget on the best fits first.)
 - Maximum browsing time: 90 minutes across all sources, including company research for drafts.
 - Per-source minimum: at least one targeted search per role type on every board before spending extra time on any one source.

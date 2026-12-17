@@ -79,7 +79,7 @@ filters:
   allow_remote: true
 
   # Drop postings older than this. Set to null to disable.
-  # Standing rule: ONLY the last 14 days, on every run.
+  # Standing rule: ONLY the last 7 days, on every run.
   max_age_days: 14
 
   # AWS-first: drop GCP-primary roles — GCP/Google Cloud (or GKE) named in the
