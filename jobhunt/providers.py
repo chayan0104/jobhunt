@@ -77,6 +77,15 @@ class AnthropicProvider(Provider):
     name = "anthropic"
     required_env = "ANTHROPIC_API_KEY"
 
+    def preflight(self) -> None:
+        # Either a direct API key or a gateway auth token works; only fail
+        # when both are missing.
+        if not ((os.environ.get("ANTHROPIC_API_KEY") or "").strip()
+                or (os.environ.get("ANTHROPIC_AUTH_TOKEN") or "").strip()):
+            raise LLMError(
+                "ANTHROPIC_API_KEY (or ANTHROPIC_AUTH_TOKEN for a gateway) "
+                "is not set (see .env.example)")
+
     def _client(self):
         try:
             from anthropic import Anthropic
@@ -87,6 +96,11 @@ class AnthropicProvider(Provider):
         # read the same env var itself, but passing it explicitly keeps the
         # behaviour identical no matter how the process env was loaded.
         base_url = (os.getenv("ANTHROPIC_BASE_URL") or "").strip() or None
+        auth_token = (os.getenv("ANTHROPIC_AUTH_TOKEN") or "").strip()
+        api_key = (os.getenv("ANTHROPIC_API_KEY") or "").strip()
+        if auth_token:
+            # Gateway auth: Bearer token (Authorization header), not x-api-key.
+            return Anthropic(auth_token=auth_token, base_url=base_url)
         return Anthropic(api_key=self._env("ANTHROPIC_API_KEY"), base_url=base_url)
 
     @staticmethod

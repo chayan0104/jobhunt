@@ -11,10 +11,42 @@ from .report import COLUMNS as CSV_COLUMNS
 
 BG = "#0f1115"
 CARD = "#171a21"
+CARD_ALT = "#12151c"
 LINE = "#262b36"
 TEXT = "#e6e8ec"
 MUTED = "#8b93a3"
 ACCENT = "#7c9cff"
+
+# Board -> chip background (email table + cards). Matched case-insensitively;
+# "Company (lever)" style labels map via the parenthesised ATS name.
+SOURCE_COLORS = {
+    "linkedin": "#0a66c2",
+    "naukri": "#2f7dd1",
+    "foundit": "#7c3aed",
+    "shine": "#f59e0b",
+    "instahyre": "#0d9488",
+    "indeed": "#2557a7",
+    "cutshort": "#db2777",
+    "wellfound": "#ea580c",
+    "hirist": "#16a34a",
+    "glassdoor": "#0caa41",
+    "greenhouse": "#24a47f",
+    "lever": "#6e7ff3",
+    "ashby": "#6366f1",
+    "smartrecruiters": "#009bff",
+    "company careers page": "#8b93a3",
+    "browser": "#8b93a3",
+}
+_CHIP_FALLBACK = ("#3a4152", TEXT)
+
+_ATS_NAMES = ("greenhouse", "lever", "ashby", "smartrecruiters")
+_ATS_DISPLAY = {"greenhouse": "Greenhouse", "lever": "Lever",
+                "ashby": "Ashby", "smartrecruiters": "SmartRecruiters"}
+
+# Email results table: the attached CSV's columns plus a Source tag. The slim
+# CSV contract stays 6 columns (jobhunt-research skill); Source is mail-only.
+RESULT_COLUMNS = ["Title", "Company", "Source", "Employment type", "Location",
+                  "Remote eligibility", "Official URL"]
 
 
 def _badge(score: float | None) -> str:
@@ -22,6 +54,41 @@ def _badge(score: float | None) -> str:
     color = "#3fb950" if s >= 8.5 else "#d29922" if s >= 7 else "#8b949e"
     return (f'<span style="background:{color};color:#0f1115;font-weight:700;'
             f'padding:3px 9px;border-radius:999px;font-size:13px;">{s:.1f}</span>')
+
+
+def _board(j: Job) -> str | None:
+    """The signed-in board this role came from (LinkedIn, Naukri...), if any.
+    Same rule as report.py: first source that is not one of the ATS parsers."""
+    for s in (j.sources or []):
+        if not any(s.lower().startswith(a) for a in _ATS_NAMES):
+            return s
+    return None
+
+
+def _source_label(j: Job) -> str:
+    """Display name for the Source tag: the board (Naukri, LinkedIn...) when a
+    signed-in board found the role, else the ATS it was polled from."""
+    board = _board(j)
+    if board:
+        return board
+    ats = (j.ats or "").split(":")[-1].strip().lower()
+    return _ATS_DISPLAY.get(ats) or (ats.title() if ats else "Browser")
+
+
+def _source_chip(label: str) -> str:
+    key = (label or "browser").strip().lower()
+    bg = SOURCE_COLORS.get(key)
+    fg = "#0f1115" if bg in ("#f59e0b", "#0caa41", "#8b93a3", "#24a47f", "#009bff") else "#ffffff"
+    if bg is None:
+        for name, color in SOURCE_COLORS.items():
+            if key.endswith(f"({name})") or f"({name})" in key or name in key:
+                bg = color
+                break
+    if bg is None:
+        bg, fg = _CHIP_FALLBACK
+    return (f'<span style="background:{bg};color:{fg};font-weight:700;font-size:10px;'
+            f'letter-spacing:.05em;text-transform:uppercase;padding:3px 8px;'
+            f'border-radius:999px;white-space:nowrap;">{html.escape(label)}</span>')
 
 
 def _bullets(items: list[str]) -> str:
@@ -65,9 +132,6 @@ def _card(j: Job) -> str:
     empty sections looks broken and hides why a role ranked where it did.
     """
     d = j.draft or {}
-    source = (j.sources[0] if j.sources else j.ats)
-    meta = " · ".join(x for x in [j.company, j.location or "—", source,
-                                  (j.posted_at or "")[:10] or None] if x)
 
     para = lambda t: (f'<p style="margin:8px 0 0 0;color:{TEXT};font-size:14px;'
                       f'line-height:1.6;">{html.escape(t)}</p>') if t else ""
@@ -95,16 +159,19 @@ def _card(j: Job) -> str:
         else _section("Outreach note",
                       para("No outreach draft for this role — use the cover note instead."))
 
+    meta = " · ".join(x for x in [j.company, j.location or "—",
+                                  (j.posted_at or "")[:10] or None] if x)
+
     sources_note = ""
     if len(j.source_urls or []) > 1:
-        sources_note = (f'<span style="color:{MUTED};font-size:11px;">'
-                        f'seen on {html.escape(", ".join(dict.fromkeys(j.sources or [])))}</span>')
+        sources_note = (f'<span style="color:{MUTED};font-size:11px;margin-left:10px;">'
+                        f'also seen on {html.escape(", ".join(dict.fromkeys(j.sources or [])))}</span>')
 
     return f"""
 <div style="background:{CARD};border:1px solid {LINE};border-radius:12px;padding:18px;margin-bottom:14px;">
   <div style="display:flex;justify-content:space-between;align-items:flex-start;">
-    <div style="font-size:17px;font-weight:700;color:{TEXT};">{html.escape(j.title)}</div>
-    <div style="padding-left:12px;">{_badge(j.score)}</div>
+    <div style="font-size:17px;font-weight:700;color:{TEXT};padding-right:10px;">{html.escape(j.title)}</div>
+    <div style="white-space:nowrap;text-align:right;">{_source_chip(_source_label(j))}&nbsp;&nbsp;{_badge(j.score)}</div>
   </div>
   <div style="color:{MUTED};font-size:13px;margin-top:5px;">{html.escape(meta)}</div>
   {breakdown_html}
@@ -118,7 +185,7 @@ def _card(j: Job) -> str:
   <div style="margin-top:16px;">
     <a href="{html.escape(j.apply_url or j.official_url or j.url)}" style="display:inline-block;background:{ACCENT};
        color:#0f1115;font-weight:700;font-size:14px;text-decoration:none;
-       padding:10px 18px;border-radius:8px;">Apply directly →</a>
+       padding:10px 18px;border-radius:8px;">Open listing &amp; apply →</a>
     <span style="color:{MUTED};font-size:11px;margin-left:10px;">{html.escape(j.job_id)}</span>
     {sources_note}
   </div>
@@ -139,72 +206,90 @@ def _remote_label(j: Job) -> str:
             if "remote" in (j.location or "").lower() else "Not stated")
 
 
-def _csv_row(j: Job) -> list[str]:
-    """One results-CSV row, values only (the link lives in _apply_url)."""
-    return [j.title or "", j.company or "", j.employment_type or "Not stated",
-            j.location or "Not stated", _remote_label(j), _apply_url(j)]
+def _row_values(j: Job) -> list[str]:
+    """One results-table row: the attached CSV's columns plus Source in
+    position 3 (mail-only tag — the slim CSV contract stays 6 columns)."""
+    return [j.title or "", j.company or "", _source_label(j),
+            j.employment_type or "Not stated", j.location or "Not stated",
+            _remote_label(j), _apply_url(j)]
 
 
 def _results_table(rows: list[Job]) -> str:
-    """Every candidate in the mail body, mirroring the attached
-    AI-Job-Hunt.csv exactly (same columns, same order) — with the Official
-    URL rendered as a direct Apply link so roles can be opened from the
-    inbox without unzipping the attachment."""
+    """Every candidate in the mail body, in ranked order — with a Source tag
+    showing which board each role came from, and the Official URL rendered as
+    a direct Apply link so roles open straight from the inbox."""
     if not rows:
         return ""
     head = "".join(
-        f'<th style="text-align:left;padding:8px;color:{TEXT};font-size:11px;'
-        f'letter-spacing:.05em;text-transform:uppercase;border-bottom:1px solid {LINE};">'
-        f'{html.escape(col)}</th>' for col in CSV_COLUMNS)
+        f'<th style="text-align:left;padding:9px 10px;color:{MUTED};font-size:11px;'
+        f'letter-spacing:.05em;text-transform:uppercase;font-weight:700;'
+        f'border-bottom:1px solid {LINE};">{html.escape(col)}</th>'
+        for col in RESULT_COLUMNS)
     body_rows = []
     for i, j in enumerate(rows):
-        vals = _csv_row(j)
+        vals = _row_values(j)
         cells = []
         for idx, val in enumerate(vals):
             if idx == len(vals) - 1:  # Official URL -> direct Apply link
                 cells.append(
-                    f'<td style="padding:8px;font-size:12px;border-bottom:1px solid {LINE};">'
+                    f'<td style="padding:9px 10px;font-size:12px;'
+                    f'border-bottom:1px solid {LINE};">'
                     + (f'<a href="{html.escape(val)}" style="color:{ACCENT};font-weight:700;'
                        f'text-decoration:none;">Apply&nbsp;→</a>' if val
                        else f'<span style="color:{MUTED};">—</span>')
                     + "</td>")
+            elif idx == 2:  # Source -> coloured chip
+                cells.append(
+                    f'<td style="padding:9px 10px;border-bottom:1px solid {LINE};">'
+                    f'{_source_chip(val)}</td>')
             else:
                 color = TEXT if idx < 2 else MUTED
                 weight = "700" if idx == 0 else "400"
                 cells.append(
-                    f'<td style="padding:8px;color:{color};font-size:12px;font-weight:{weight};'
-                    f'border-bottom:1px solid {LINE};">{html.escape(val)}</td>')
-        bg = CARD if i % 2 == 0 else "#12151c"
+                    f'<td style="padding:9px 10px;color:{color};font-size:12px;'
+                    f'font-weight:{weight};border-bottom:1px solid {LINE};">'
+                    f'{html.escape(val)}</td>')
+        bg = CARD if i % 2 == 0 else CARD_ALT
         body_rows.append(f'<tr style="background:{bg};">{"".join(cells)}</tr>')
     return f"""
-<div style="margin-top:22px;">
+<div style="margin-top:24px;">
   <div style="color:{TEXT};font-size:16px;font-weight:800;">
-    All {len(rows)} results ({html.escape(", ".join(CSV_COLUMNS))})
+    All {len(rows)} results — every candidate this run, with its source board
   </div>
   <div style="color:{MUTED};font-size:12px;margin:4px 0 10px 0;">
-    Same rows and order as the attached AI-Job-Hunt.csv — tap Apply to open
-    each listing directly from this mail.
+    Ranked like the attached AI-Job-Hunt.csv; the Source tag shows where each
+    role was found (Naukri, LinkedIn, … or the ATS it was polled from).
   </div>
   <table role="presentation" cellpadding="0" cellspacing="0" width="100%"
          style="border-collapse:collapse;background:{CARD};border:1px solid {LINE};
                 border-radius:12px;overflow:hidden;">
-    <tr style="background:#12151c;">{head}</tr>
+    <tr style="background:{CARD_ALT};">{head}</tr>
     {"".join(body_rows)}
   </table>
 </div>"""
 
 
+def _stat_chip(label: str, value) -> str:
+    return (f'<span style="display:inline-block;background:{CARD_ALT};'
+            f'border:1px solid {LINE};color:{MUTED};font-size:12px;padding:5px 11px;'
+            f'border-radius:999px;margin:0 6px 6px 0;">{html.escape(label)} '
+            f'<b style="color:{TEXT};">{html.escape(str(value))}</b></span>')
+
+
 def build(jobs: list[Job], scanned: int, candidates: int, stats: dict,
           all_jobs: list[Job] | None = None) -> tuple[str, str]:
-    """HTML digest: shortlist cards (apply button + drafts) on top, then the
-    full results table for every candidate. `all_jobs` is every candidate in
-    CSV (ranked) order; defaults to `jobs` for legacy callers."""
+    """HTML digest: header stats, shortlist cards (apply button + drafts) on
+    top, then the full results table for every candidate with source tags.
+    `all_jobs` is every candidate in CSV (ranked) order; defaults to `jobs`
+    for legacy callers."""
     today = datetime.now().strftime("%d %b %Y")
     subject = (f"{len(jobs)} job{'s' if len(jobs) != 1 else ''} worth your time — {today}"
                if jobs else f"No new matches today — {today}")
 
     if jobs:
         body = "".join(_card(j) for j in jobs)
+        body = (f'<div style="color:{TEXT};font-size:16px;font-weight:800;'
+                f'margin:18px 0 10px 0;">Top matches — drafted for you</div>{body}')
     else:
         body = (f'<div style="background:{CARD};border:1px solid {LINE};border-radius:12px;'
                 f'padding:24px;color:{MUTED};font-size:14px;">Scanned {scanned} postings, '
@@ -215,11 +300,16 @@ def build(jobs: list[Job], scanned: int, candidates: int, stats: dict,
     html_doc = f"""<!doctype html><html><body style="margin:0;padding:20px;background:{BG};
 font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;">
 <div style="max-width:900px;margin:0 auto;">
-  <div style="color:{TEXT};font-size:22px;font-weight:800;">Your job digest</div>
-  <div style="color:{MUTED};font-size:13px;margin:6px 0 20px 0;">
-    {today} · scanned {scanned} postings · {candidates} passed filters ·
-    {len(jobs)} made the cut<br>
-    tracker: {stats.get('tracked', 0)} seen · {stats.get('applied', 0)} applied
+  <div style="background:{CARD};border:1px solid {LINE};border-top:3px solid {ACCENT};
+       border-radius:14px;padding:20px 22px;margin-bottom:16px;">
+    <div style="color:{TEXT};font-size:21px;font-weight:800;">Your job digest</div>
+    <div style="color:{MUTED};font-size:13px;margin-top:3px;">{today}</div>
+    <div style="margin-top:12px;">
+      {_stat_chip("scanned", scanned)}
+      {_stat_chip("passed filters", candidates)}
+      {_stat_chip("shortlisted", len(jobs))}
+      {_stat_chip("tracker", f"{stats.get('tracked', 0)} seen · {stats.get('applied', 0)} applied")}
+    </div>
   </div>
   {body}
   {table_html}
@@ -235,8 +325,8 @@ font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;">
 def build_text(jobs: list[Job], scanned: int, candidates: int, stats: dict,
                all_jobs: list[Job] | None = None) -> str:
     """Plain-text alternative (the mailer's text part): counts, the shortlist
-    with direct apply links, then every candidate as a tab-separated row in
-    the results-CSV columns so the mail alone is enough to apply from."""
+    with direct apply links, then every candidate as a tab-separated row
+    (CSV columns plus Source) so the mail alone is enough to apply from."""
     today = datetime.now().strftime("%d %b %Y")
     lines = [
         "Your job digest",
@@ -249,7 +339,7 @@ def build_text(jobs: list[Job], scanned: int, candidates: int, stats: dict,
         lines += ["Shortlist (apply directly):"]
         for j in jobs:
             lines.append(
-                f"- {j.title} - {j.company} "
+                f"- {j.title} - {j.company} [{_source_label(j)}] "
                 f"({'n/a' if j.score is None else f'{j.score:.1f}'}/10) "
                 f"-> {_apply_url(j)}")
         lines.append("")
@@ -258,10 +348,10 @@ def build_text(jobs: list[Job], scanned: int, candidates: int, stats: dict,
 
     rows = list(all_jobs) if all_jobs is not None else list(jobs)
     if rows:
-        lines.append(f"All {len(rows)} results (same rows as attached AI-Job-Hunt.csv):")
-        lines.append("\t".join(CSV_COLUMNS))
+        lines.append(f"All {len(rows)} results (attached CSV rows plus Source):")
+        lines.append("\t".join(RESULT_COLUMNS))
         for j in rows:
-            vals = _csv_row(j)
+            vals = _row_values(j)
             lines.append("\t".join(v.replace("\t", " ").replace("\n", " ") for v in vals))
         lines.append("")
     lines.append("Drafts are starting points, not send-ready. Read the JD, "
