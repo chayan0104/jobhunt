@@ -9,6 +9,11 @@ This is the browser stage of `/jobhunt`. It searches only the configured
 browser boards listed below. Never apply, submit forms, upload the CV, send
 messages, create accounts, spend money, or change account settings.
 
+Execute this workflow immediately. A skill is instructions, not a background
+process. Do not announce that the skill is launching, do not wait for a separate
+process, and do not poll for status. Load `ego-browser` and perform the browser
+actions in the current turn.
+
 ## 1. Generate the compact search plan
 
 ```
@@ -20,7 +25,8 @@ Read `cv.md`, `preferences.md`, and `search-links.md`. Do not edit them.
 ## 2. Search with ego(lite)
 
 Load the `ego-browser` skill and follow it. Use the existing ego(lite) session
-and one Space per source. Do not take over everyday tabs.
+and one Space per source. Do not take over everyday tabs. Perform the searches
+and capture results now; do not wait for another agent or process.
 
 Sources, from `preferences.md`:
 

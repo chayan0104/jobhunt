@@ -42,6 +42,18 @@ _CHIP_FALLBACK = ("#3a4152", TEXT)
 _ATS_NAMES = ("greenhouse", "lever", "ashby", "smartrecruiters")
 _ATS_DISPLAY = {"greenhouse": "Greenhouse", "lever": "Lever",
                 "ashby": "Ashby", "smartrecruiters": "SmartRecruiters"}
+_BOARD_DISPLAY = {
+    "linkedin": "LinkedIn",
+    "naukri": "Naukri",
+    "foundit": "Foundit",
+    "shine": "Shine",
+    "instahyre": "Instahyre",
+    "indeed": "Indeed",
+    "cutshort": "Cutshort",
+    "wellfound": "Wellfound",
+    "hirist": "Hirist",
+    "glassdoor": "Glassdoor",
+}
 
 # Email results table: the attached CSV's columns plus a Source tag. The slim
 # CSV contract stays 6 columns (/jobhunt browser stage); Source is mail-only.
@@ -70,7 +82,8 @@ def _source_label(j: Job) -> str:
     signed-in board found the role, else the ATS it was polled from."""
     board = _board(j)
     if board:
-        return board
+        key = board.strip().lower().replace(" ", "-")
+        return _BOARD_DISPLAY.get(key, board)
     ats = (j.ats or "").split(":")[-1].strip().lower()
     return _ATS_DISPLAY.get(ats) or (ats.title() if ats else "Browser")
 
@@ -278,22 +291,14 @@ def _stat_chip(label: str, value) -> str:
 
 def build(jobs: list[Job], scanned: int, candidates: int, stats: dict,
           all_jobs: list[Job] | None = None) -> tuple[str, str]:
-    """HTML digest: header stats, shortlist cards (apply button + drafts) on
-    top, then the full results table for every candidate with source tags.
+    """HTML digest: header stats and the full results table with source tags.
     `all_jobs` is every candidate in CSV (ranked) order; defaults to `jobs`
     for legacy callers."""
     today = datetime.now().strftime("%d %b %Y")
     subject = (f"{len(jobs)} job{'s' if len(jobs) != 1 else ''} worth your time — {today}"
                if jobs else f"No new matches today — {today}")
 
-    if jobs:
-        body = "".join(_card(j) for j in jobs)
-        body = (f'<div style="color:{TEXT};font-size:16px;font-weight:800;'
-                f'margin:18px 0 10px 0;">Top matches</div>{body}')
-    else:
-        body = (f'<div style="background:{CARD};border:1px solid {LINE};border-radius:12px;'
-                f'padding:24px;color:{MUTED};font-size:14px;">Scanned {scanned} postings, '
-                f'nothing cleared the bar today. Boards are quiet on weekends.</div>')
+    body = ""
 
     table_html = _results_table(list(all_jobs) if all_jobs is not None else list(jobs))
 
@@ -311,7 +316,6 @@ font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;">
       {_stat_chip("tracker", f"{stats.get('tracked', 0)} seen · {stats.get('applied', 0)} applied")}
     </div>
   </div>
-  {body}
   {table_html}
   <div style="color:{MUTED};font-size:11px;line-height:1.6;margin-top:18px;
        border-top:1px solid {LINE};padding-top:14px;">
@@ -323,9 +327,7 @@ font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;">
 
 def build_text(jobs: list[Job], scanned: int, candidates: int, stats: dict,
                all_jobs: list[Job] | None = None) -> str:
-    """Plain-text alternative (the mailer's text part): counts, the shortlist
-    with direct apply links, then every candidate as a tab-separated row
-    (CSV columns plus Source) so the mail alone is enough to apply from."""
+    """Plain-text alternative containing the full results table."""
     today = datetime.now().strftime("%d %b %Y")
     lines = [
         "Your job digest",
@@ -334,17 +336,6 @@ def build_text(jobs: list[Job], scanned: int, candidates: int, stats: dict,
         f"tracker: {stats.get('tracked', 0)} seen - {stats.get('applied', 0)} applied",
         "",
     ]
-    if jobs:
-        lines += ["Shortlist (apply directly):"]
-        for j in jobs:
-            lines.append(
-                f"- {j.title} - {j.company} [{_source_label(j)}] "
-                f"({'n/a' if j.score is None else f'{j.score:.1f}'}/10) "
-                f"-> {_apply_url(j)}")
-        lines.append("")
-    else:
-        lines += ["Scanned, nothing cleared the bar today.", ""]
-
     rows = list(all_jobs) if all_jobs is not None else list(jobs)
     if rows:
         lines.append(f"All {len(rows)} results (attached CSV rows plus Source):")

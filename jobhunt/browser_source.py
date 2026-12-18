@@ -50,6 +50,23 @@ def _first_url(raw: str) -> str:
     return ""
 
 
+def _source_from_url(url: str) -> str:
+    low = (url or "").lower()
+    names = (
+        ("linkedin", "LinkedIn"),
+        ("naukri", "Naukri"),
+        ("foundit", "Foundit"),
+        ("shine", "Shine"),
+        ("instahyre", "Instahyre"),
+        ("indeed", "Indeed"),
+        ("cutshort", "Cutshort"),
+        ("wellfound", "Wellfound"),
+        ("hirist", "Hirist"),
+        ("glassdoor", "Glassdoor"),
+    )
+    return next((name for key, name in names if key in low), "Browser")
+
+
 def parse_research_csv(path: str | Path) -> list[Job]:
     """Parse an AI-Job-Hunt.csv (slim 6-column, or the older wide format)
     into Job objects. Wide-only fields (Score, skills, Listing status...)
@@ -72,11 +89,13 @@ def parse_research_csv(path: str | Path) -> list[Job]:
             status = (row.get("Listing status") or "").strip().lower()
             if status in {"closed", "already applied"}:
                 continue
-            source = (row.get("Source") or "browser").strip().lower().replace(" ", "-")
+            source = (row.get("Source") or "").strip()
             ref = (row.get("Requisition ID") or row.get("Job ID") or "").strip()
             url = (row.get("Official URL") or "").strip()
             if not url.startswith("http"):
                 url = _first_url(row.get("Source URLs", ""))
+            if not source or source.lower() in {"browser", "browser:browser"}:
+                source = _source_from_url(url)
             if not ref:
                 # Slim CSVs carry no ID column: derive a stable one so the
                 # same row imports to the same job_id across runs.
@@ -132,7 +151,7 @@ def parse_research_csv(path: str | Path) -> list[Job]:
                 preferred_skills=(row.get("Preferred skills") or "").strip(),
                 official_url=official if official.startswith("http") else "",
                 source_urls=[u for u in (official, url) if u],
-                sources=[(row.get("Source") or "browser").strip()] if (row.get("Source") or "").strip() else [],
+                sources=[source] if source else [],
                 score=score,
                 reason=(row.get("Fit summary") or "").strip() or None,
                 gaps=(row.get("Gaps") or "").strip(),

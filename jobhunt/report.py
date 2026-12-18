@@ -48,6 +48,19 @@ FULL_COLUMNS = [
     "Draft files",
 ]
 
+_BOARD_DISPLAY = {
+    "linkedin": "LinkedIn",
+    "naukri": "Naukri",
+    "foundit": "Foundit",
+    "shine": "Shine",
+    "instahyre": "Instahyre",
+    "indeed": "Indeed",
+    "cutshort": "Cutshort",
+    "wellfound": "Wellfound",
+    "hirist": "Hirist",
+    "glassdoor": "Glassdoor",
+}
+
 
 def _slug(text: str) -> str:
     text = unicodedata.normalize("NFKD", text or "")
@@ -175,7 +188,9 @@ def write_report(jobs: list[Job], shortlist_ids: set[str], scanned: int,
             source_urls = list(dict.fromkeys(
                 [u for u in (j.source_urls or []) + [j.official_url, j.url] if u]))
             board = next((s for s in (j.sources or [])
-                          if not any(s.startswith(a) for a in ("greenhouse", "lever", "ashby"))),
+                          if not any(s.lower().startswith(a)
+                                     for a in ("greenhouse", "lever", "ashby",
+                                               "smartrecruiters"))),
                          None)
             unresolved = "; ".join(
                 x for x in ([j.questions] if j.questions else [])
@@ -209,7 +224,8 @@ def write_report(jobs: list[Job], shortlist_ids: set[str], scanned: int,
                 "Source URLs": "; ".join(source_urls),
                 # Board name first when a signed-in board found it (LinkedIn,
                 # Naukri...); ATS finds keep the company (ats) format.
-                "Source": board if board else f"{j.company} ({j.ats})",
+                "Source": (_BOARD_DISPLAY.get(board.lower(), board)
+                           if board else f"{j.company} ({j.ats})"),
                 "Draft files": "; ".join(str(p) for p in draft_files.get(j.job_id, [])),
             }
             safe_row = {k: _safe(v) for k, v in row.items()}
