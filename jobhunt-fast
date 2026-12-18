@@ -1,0 +1,60 @@
+#!/usr/bin/env bash
+# ============================================================================
+# FAST-FASTED: ATS + quick filter + keyword score (NO browser research, NO LLM)
+# For when you want results in under 60 seconds without browser research.
+# ============================================================================
+#
+# Usage:
+#   ./jobhunt-fast          ATS fetch + keyword scoring + digest (no email)
+#   ./jobhunt-fast --send   ... + email the digest
+#   ./jobhunt-fast --limit N   Cap listings
+#
+# Speed: < 60 seconds typically (no network calls to LLM, no browser research)
+#
+set -euo pipefail
+
+cd "$(dirname "$0")"
+
+PY=""
+if [[ -x .venv/Scripts/python.exe ]]; then
+  PY=".venv/Scripts/python.exe"
+elif [[ -x .venv/bin/python ]]; then
+  PY=".venv/bin/python"
+elif command -v python >/dev/null 2>&1; then
+  PY="python"
+elif command -v python3 >/dev/null 2>&1; then
+  PY="python3"
+else
+  echo "error: no python found" >&2
+  exit 1
+fi
+
+SEND=1
+LIMIT=""
+
+while [[ $# -gt 0 ]]; do
+  case "$1" in
+    --no-send)      SEND=0; shift ;;
+    --send)         SEND=1; shift ;;
+    --limit)        LIMIT="$2"; shift 2 ;;
+    --*)            echo "unknown option: $1" >&2; exit 2 ;;
+  *)                echo "unexpected argument: $1" >&2; exit 2 ;;
+  esac
+done
+
+ARGS=("-m" "jobhunt" "run" "--scorer" "keyword" "--no-draft")
+
+if [[ $SEND -eq 1 ]]; then
+  ARGS+=("--send")
+fi
+
+if [[ -n "$LIMIT" ]]; then
+  ARGS+=("--limit" "$LIMIT")
+fi
+
+echo "=============================================================================="
+echo "FAST MODE: ATS fetch + keyword filter (no LLM, no browser research)"
+echo "=============================================================================="
+echo ""
+
+exec "$PY" "${ARGS[@]}"

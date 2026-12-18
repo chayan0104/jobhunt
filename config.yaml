@@ -87,15 +87,18 @@ filters:
   # AWS+GCP multi-cloud roles are kept. Set false to disable the gate.
   exclude_gcp_without_aws: true
 
-# --- LLM stages -------------------------------------------------------------
-screen_batch_size: 8      # jobs per screening call. Higher = cheaper, sloppier.
+# --- LLM stages (optimized for speed) -------------------------------------
+screen_batch_size: 16     # jobs per screening call - doubled for fewer API calls
 screen_retries: 1         # retry a failed screening batch once before fallback
 screen_fallback: true     # failed/omitted batches get deterministic matcher scores
                           # (matcher.py) instead of being dropped unscored
-screen_jd_chars: 1400     # JD truncation for screening
+screen_jd_chars: 800      # reduced from 1400 for faster LLM calls
 draft_jd_chars: 6000      # JD truncation for drafting
 score_threshold: 7.0      # below this, no draft and no digest slot
 max_per_digest: 5         # hard cap on expensive draft calls per run
+
+# --- fetch parallelization -------------------------------------------------
+max_workers: 12           # parallel ATS fetches (was 8), reduces total fetch time
 
 # --- paths ------------------------------------------------------------------
 companies_file: companies.yaml

@@ -2,13 +2,19 @@
 # Cross-platform /jobhunt entry point — works in Git Bash, bash-in-Claude-Code,
 # bash/zsh on Linux/macOS, and (via powershell.exe -Command) PowerShell.
 #
-#   ./jobhunt              real run + email the digest (--send)
-#   ./jobhunt --no-send    real run, digest stays on disk
-#   ./jobhunt --mock       offline fixtures, keyword scorer, no network/email
-#   ./jobhunt --limit 10   cap LLM jobs while tuning filters
-#   ./jobhunt --scorer keyword   offline keyword scorer (dev dry run)
+#   ./jobhunt               # Real run: ATS + keyword filter + email (fast)
+#   ./jobhunt --send        # Explicit: run + email
+#   ./jobhunt --no-send     # Run, digest stays on disk (no email)
+#   ./jobhunt --mock        # Offline fixtures, keyword scorer, no network
+#   ./jobhunt --limit 10    # Cap LLM jobs while tuning filters
+#   ./jobhunt --scorer keyword   # Offline keyword scorer (dev dry run)
+#   ./jobhunt --browser-latest   # Include browser research CSV (from /jobhunt-research)
 #
 # No manual steps, no admin access, sends mail automatically (SMTP from .env).
+#
+# For FULL end-to-end including browser research, use:
+#   ./jobhunt-all    # Includes ego-browser research + ATS + email
+#   ./jobhunt-fast   # ATS + keyword only (~60 seconds, no LLM, no email)
 set -euo pipefail
 
 cd "$(dirname "$0")"
