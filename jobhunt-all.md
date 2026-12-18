@@ -18,6 +18,12 @@ browser research → ATS fetch → filtering → screening → drafting → emai
 # Full run: browser research + ATS + email
 ./jobhunt-all
 
+# Claude CLI: same full run
+claude -p "/jobhunt"
+
+# Claude CLI with an option
+claude -p "/jobhunt --no-send"
+
 # Full run without email (digest saved to disk)
 ./jobhunt-all --no-send
 
@@ -30,6 +36,11 @@ browser research → ATS fetch → filtering → screening → drafting → emai
 # Quick ATS-only run (no browser, no LLM, fast)
 ./jobhunt-fast --send
 ```
+
+The `/jobhunt` Claude command forwards its arguments to `jobhunt-all`, so
+`/jobhunt --mock`, `/jobhunt --no-send`, and `/jobhunt --limit 10` work from
+Claude CLI. If no browser research CSV exists yet, the full run continues with
+the configured ATS boards instead of stopping.
 
 ## Speed Optimizations
 

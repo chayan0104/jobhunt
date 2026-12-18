@@ -1,4 +1,7 @@
 #!/usr/bin/env bash
 # Alias for unified entry point: deep sweep mode (browser research + ATS + LLM + email)
-# Requires /jobhunt-research skill run first to generate the browser CSV.
+# Browser CSV is optional; configured ATS boards are fetched when none exists.
+set -euo pipefail
+
+cd "$(dirname "$0")"
 exec ./jobhunt.sh --all "$@"

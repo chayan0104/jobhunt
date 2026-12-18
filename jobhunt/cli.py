@@ -119,7 +119,7 @@ def cmd_run(args) -> int:
             print("  ! --browser-latest: no results/*/AI-Job-Hunt.csv yet — "
                   "run /jobhunt-research first (see `python -m jobhunt boards`)")
             if not args.mock:
-                return 1  # Browser CSV required for --browser-latest deep run
+                print("  continuing with configured ATS boards")
     elif (cfg.get("browser") or {}).get("auto_include_latest"):
         latest = find_latest_research_csv("results")
         if latest:
