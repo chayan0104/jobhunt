@@ -1,6 +1,7 @@
 ---
 name: jobhunt-research
 description: Internal browser research stage for /jobhunt. Searches the configured LinkedIn, Naukri, Foundit, Shine, Instahyre, Indeed, Cutshort, Wellfound, Hirist, and Glassdoor boards via ego(lite), writes one compact CSV, and returns to /jobhunt.
+user-invocable: false
 ---
 
 # Job hunt (browser research)
