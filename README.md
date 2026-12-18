@@ -156,12 +156,13 @@ the browser sweep (`targets.md`), not `companies.yaml`.
 ```bash
 python -m jobhunt run                     # full run, digest on disk, no email
 python -m jobhunt run --send              # + email the digest (Gmail SMTP in .env)
-python -m jobhunt run --limit 10          # send only 10 jobs to the AI (cheap test)
+python -m jobhunt run --limit 10          # cap matched jobs for a quick test
 python -m jobhunt run --no-draft          # screen everything, skip draft-writing
-python -m jobhunt run --mock --scorer keyword   # offline smoke test, fake jobs
+python -m jobhunt run --mock              # offline smoke test, fake jobs
 python -m jobhunt run --browser-latest    # ATS + newest browser sweep (below)
 python -m jobhunt run --browser-csv results/<run-id>/AI-Job-Hunt.csv
 python -m jobhunt run --no-ats --browser-latest   # browser boards only
+python -m jobhunt run --scorer llm        # optional AI scoring (requires API key)
 ```
 
 **Windows wrappers** (from the project root):
@@ -170,7 +171,7 @@ python -m jobhunt run --no-ats --browser-latest   # browser boards only
 .\run.ps1                  # real run + email; logs to logs\
 .\run.ps1 -NoSend          # real run, no email
 .\run.ps1 -Mock            # offline test
-.\run.ps1 -Limit 10        # cap AI jobs while tuning filters
+.\run.ps1 -Limit 10        # cap matched jobs while tuning filters
 .\jobhunt.ps1 -BrowserLatest   # broad mode: ATS + newest browser sweep
 .\setup.ps1                # one-time setup (venv + packages + .env prompts)
 ```

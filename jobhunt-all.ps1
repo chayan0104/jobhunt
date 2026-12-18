@@ -8,7 +8,7 @@ param(
     [switch]$NoSend,
     [switch]$Mock,
     [int]$Limit = 0,
-    [string]$Scorer = 'llm',
+    [string]$Scorer = 'keyword',
     [string]$BrowserCsv,
     [switch]$NoAts
 )

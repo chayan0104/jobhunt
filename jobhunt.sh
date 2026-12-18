@@ -3,9 +3,9 @@
 # bash/zsh on Linux/macOS, and (via powershell.exe -Command) PowerShell.
 #
 # MODES (pick one):
-#   ./jobhunt                    # DAILY: ATS fetch + LLM screen + email (default, ~2-5 min)
+#   ./jobhunt                    # DAILY: ATS fetch + deterministic screen + email
 #   ./jobhunt --fast             # QUICK: ATS + keyword only, no LLM (~60 sec, no email unless --send)
-#   ./jobhunt --all              # DEEP: Browser research + ATS + LLM + email (~90-120 min)
+#   ./jobhunt --all              # DEEP: Browser research + ATS + deterministic + email
 #                                 Requires /jobhunt-research skill run first to generate CSV
 #
 # OPTIONS (apply to any mode):
@@ -41,7 +41,7 @@ fi
 MODE="daily"     # daily | fast | all
 SEND=1
 MOCK=0
-SCORER="llm"
+SCORER="keyword"
 LIMIT=""
 BROWSER_LATEST=0
 BROWSER_CSV=""
@@ -73,12 +73,12 @@ case "$MODE" in
     [[ $SEND -eq 1 ]] || SEND=0  # default no-send for fast
     ;;
   all)
-    # Deep mode: include browser research CSV, full LLM pipeline
+    # Deep mode: include browser research CSV and deterministic matching
     BROWSER_LATEST=1
     NO_DRAFT=0
     ;;
   daily|*)
-    # Daily mode: LLM scorer, draft enabled, email by default
+    # Daily mode: deterministic scorer, email by default
     NO_DRAFT=0
     ;;
 esac
@@ -125,22 +125,22 @@ case "$MODE" in
     ;;
   all)
     echo "=============================================================================="
-    echo "DEEP MODE: Browser research (from /jobhunt-research) + ATS + LLM + email"
+    echo "DEEP MODE: Browser research (from /jobhunt-research) + ATS + deterministic + email"
     echo "=============================================================================="
     echo ""
     echo "[1/4] Merging latest ego(lite) research CSV (results/*/AI-Job-Hunt.csv)..."
     echo "[2/4] Fetching ATS boards (Greenhouse, Lever, Ashby, SmartRecruiters)..."
-    echo "[3/4] LLM screening (batched) + drafting for top matches..."
+    echo "[3/4] Deterministic screening + ranking..."
     echo "[4/4] Building digest + sending email..."
     echo ""
     ;;
   daily|*)
     echo "=============================================================================="
-    echo "DAILY MODE: ATS fetch + LLM screening + drafting + email"
+    echo "DAILY MODE: ATS fetch + deterministic screening + email"
     echo "=============================================================================="
     echo ""
     echo "[1/3] Fetching ATS boards (Greenhouse, Lever, Ashby, SmartRecruiters)..."
-    echo "[2/3] LLM screening (batched) + drafting for top matches..."
+    echo "[2/3] Deterministic screening + ranking..."
     echo "[3/3] Building digest + sending email..."
     echo ""
     ;;

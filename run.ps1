@@ -1,4 +1,4 @@
-# Fully automatic daily run: fetch ATS boards -> filter -> LLM screen/draft
+# Fully automatic daily run: fetch ATS boards -> filter -> deterministic screen
 # -> digest email (with CSV/summary/drafts attached).
 #
 #   .\run.ps1                  real run + email
@@ -48,8 +48,8 @@ if ($envText -notmatch '(?m)^SMTP_PASS=\S+' -and (Test-Path (Join-Path $Root ".s
   } catch { "could not read .secrets\gmail.xml: $_" | Add-Content $log }
 }
 
-$argsList = @("-m", "jobhunt", "run")
-if ($Mock) { $argsList += @("--mock", "--scorer", "keyword") }
+$argsList = @("-m", "jobhunt", "run", "--scorer", "keyword")
+if ($Mock) { $argsList += "--mock" }
 elseif (-not $NoSend) { $argsList += "--send" }
 if ($Limit -gt 0) { $argsList += @("--limit", "$Limit") }
 
@@ -62,6 +62,6 @@ try { [Win.Power2]::SetThreadExecutionState([uint32]2147483648) | Out-Null } cat
 
 if ($code -ne 0 -and -not $Mock) {
   # Never fail silently overnight: email the FAILED notice with this log.
-  & $py -m jobhunt failure --note "The automatic job-hunt run exited with code $code. Common causes: missing/expired API key in .env, wrong model id, no network, or SMTP App Password revoked. Last log lines are attached." --log $log 2>&1 | Add-Content $log
+  & $py -m jobhunt failure --note "The automatic job-hunt run exited with code $code. Common causes: no network or SMTP App Password revoked. Last log lines are attached." --log $log 2>&1 | Add-Content $log
 }
 exit $code

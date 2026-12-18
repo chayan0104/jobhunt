@@ -1,7 +1,7 @@
 # ONE-TIME SETUP for the automatic pipeline.
 #   .\setup.ps1
 # Creates .venv, installs requirements, creates .env from .env.example, and
-# prompts for the two secrets it needs. Re-running only re-prompts for secrets.
+# prompts for the Gmail secret it needs. Re-running only re-prompts for secrets.
 # Gmail first: create an App Password (needs 2-Step Verification on):
 #   https://myaccount.google.com/apppasswords
 $Root = $PSScriptRoot
@@ -31,13 +31,6 @@ function Set-EnvValue([string]$Name, [string]$Value) {
 
 $email = Read-Host "Gmail address (sends from and to this)"
 if ($email) { Set-EnvValue "SMTP_USER" $email; Set-EnvValue "MAIL_TO" $email }
-
-$key = Read-Host "Gemini API key (Enter to skip / keep existing)" -AsSecureString
-if ($key) {
-  $plain = [Runtime.InteropServices.Marshal]::PtrToStringAuto(
-    [Runtime.InteropServices.Marshal]::SecureStringToBSTR($key))
-  if ($plain) { Set-EnvValue "GEMINI_API_KEY" $plain }
-}
 
 $pass = Read-Host "Gmail App Password (Enter to skip / keep existing)" -AsSecureString
 if ($pass) {

@@ -118,35 +118,16 @@ Open `out/digest.html` in your browser. That's the shape of the email you'll get
 **If this works, your setup is fine** and every problem from here is
 configuration, not installation.
 
-> The keyword scorer is for testing only. It has no idea what the words mean —
-> it can't tell a Staff role from a fresher one. Never judge real jobs by it.
+> The deterministic scorer is the keyless default. It is fast and reliable for
+> matching, but it cannot replace a human review of every listing.
 
 ---
 
-## Step 5 — Get a free AI key
+## Step 5 — Skip an AI key
 
-Pick one. **Gemini is the best free choice** because it's the only free option
-that reads PDF resumes directly.
-
-### Gemini (recommended, free, no card)
-
-1. Go to **[aistudio.google.com/apikey](https://aistudio.google.com/apikey)**
-2. Sign in with any Google account
-3. Click **Create API key** → pick or create a project
-4. Copy the key
-
-> **A Gemini subscription is not an API key.** Google One AI Premium / Gemini
-> Advanced is the consumer chat app — a completely separate product with
-> separate billing. Paying for it gives you no API access. You need Google AI
-> Studio, which is free.
-
-### Other options
-
-| Provider | Where | Card? | Reads PDF resumes |
-|---|---|---|---|
-| **Groq** | console.groq.com/keys | no | no — export resume to `.txt` |
-| **Ollama** (runs on your laptop) | ollama.com | no | no — export resume to `.txt` |
-| **Anthropic** | console.anthropic.com | yes, prepaid | yes |
+No AI API key is required for `/jobhunt`. The command uses deterministic
+matching, fetches the configured boards, builds the digest, and sends it by
+email. You can skip provider setup entirely.
 
 ---
 
@@ -157,34 +138,12 @@ copy .env.example .env      # Windows
 cp .env.example .env        # macOS / Linux
 ```
 
-Open `.env` in any text editor and set:
+No AI API key is required for `/jobhunt`. It uses deterministic matching.
+The only secret needed for automatic email is the Gmail App Password, which
+you can set in `.env` as `SMTP_PASS`.
 
-```bash
-LLM_PROVIDER=gemini
-GEMINI_API_KEY=paste-your-key-here
-```
-
-Now check which models your key can actually use — model names change often,
-and a stale name gives you a confusing 404:
-
-```bash
-python -c "import os,sys,requests; sys.path.insert(0,'.'); from jobhunt.cli import _load_env; _load_env(); print('\n'.join(m['name'].replace('models/','') for m in requests.get('https://generativelanguage.googleapis.com/v1beta/models', params={'key':os.environ['GEMINI_API_KEY']}).json()['models'] if 'generateContent' in m.get('supportedGenerationMethods',[])))"
-```
-
-Pick a fast/cheap model for screening and a stronger one for drafting, and put
-them in `.env`:
-
-```bash
-SCREEN_MODEL=gemini-3.5-flash-lite
-DRAFT_MODEL=gemini-3.6-flash
-```
-
-Screening reads every surviving job, so it wants cheap. Drafting runs about five
-times a day, so it can afford quality. If a name above 404s, use one from the
-list your key printed.
-
-> `.env` is already in `.gitignore`. Never commit it, never paste your key into
-> a chat, a screenshot, or a video. If you do, regenerate it immediately.
+> `.env` is already in `.gitignore`. Never commit it or paste a secret into a
+> chat, screenshot, or video.
 
 ---
 
@@ -273,7 +232,7 @@ nothing every day is a slug you need to fix.
 
 ## Step 10 — Your first real run
 
-Use `--limit` the first time so a bad filter can't burn through your quota:
+Use `--limit` the first time to inspect a smaller set of matches:
 
 ```bash
 python -m jobhunt run --limit 10
@@ -285,7 +244,7 @@ is your tuning feedback loop:
 | What you see | What it means | Fix |
 |---|---|---|
 | `prefilter: 3000 -> 0` | filters too tight | loosen `include_titles`, add locations, raise `max_age_days` |
-| Everything scores 3–4 | filters too loose — wrong jobs are reaching the AI | tighten `exclude_titles`, especially seniority |
+| Everything scores 3–4 | filters too loose — wrong jobs are reaching the matcher | tighten `exclude_titles`, especially seniority |
 | A few 7–9s | working | drop `--limit` and run for real |
 
 Once the reasons look sensible:

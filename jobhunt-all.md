@@ -53,7 +53,8 @@ Configurable in `config.yaml`:
 | `screen_jd_chars` | 800 | 800 (smaller payloads) |
 | `max_workers` | 12 | 12 (parallel fetches) |
 
-LLM providers (set in `.env`):
+The default scorer is deterministic and needs no API key. Optional AI scoring
+can be enabled explicitly with `--scorer llm`; providers are set in `.env`:
 ```bash
 SCREEN_PROVIDER=groq        # Cheap screening
 SCREEN_MODEL=llama-3.3-70b-versatile

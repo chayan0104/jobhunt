@@ -16,6 +16,7 @@ import yaml
 from . import boards as boards_mod
 from . import digest as digest_mod
 from . import llm, mailer, report as report_mod
+from . import profile as profile_mod
 from .browser_source import find_latest_research_csv, parse_research_csv
 from .dedupe import dedupe
 from .fetch import fetch_all, hydrate
@@ -72,17 +73,10 @@ def cmd_profile(args) -> int:
     if not src.exists():
         print(f"resume not found: {src}")
         return 1
-    is_pdf = src.suffix.lower() == ".pdf"
-
     try:
-        provider, model = resolve("draft")
-        print(f"reading {src.name} via {provider.name}/{model} ...")
-        profile = llm.build_profile(
-            resume_bytes=src.read_bytes() if is_pdf else None,
-            resume_text=None if is_pdf else src.read_text(encoding="utf-8", errors="replace"),
-            is_pdf=is_pdf, provider=provider, model=model,
-        )
-    except (LLMError, ValueError) as e:
+        print(f"reading {src.name} locally (no API key) ...")
+        profile = profile_mod.build_profile_from_resume(src)
+    except (OSError, ValueError) as e:
         print(f"profile extraction failed: {e}")
         return 1
 
@@ -470,7 +464,7 @@ def main(argv=None) -> int:
 
     sr = sub.add_parser("run", help="run the daily pipeline")
     sr.add_argument("--mock", action="store_true", help="bundled fixtures, no network")
-    sr.add_argument("--scorer", choices=["llm", "keyword", "claude"], default="llm",
+    sr.add_argument("--scorer", choices=["llm", "keyword", "claude"], default="keyword",
                     help="keyword = offline stub, needs no API key ('claude' is an "
                          "alias for 'llm', kept for older docs)")
     sr.add_argument("--no-draft", action="store_true", help="skip the expensive stage")
