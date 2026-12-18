@@ -43,9 +43,9 @@ Never installed Python before? Follow the step-by-step
 ## Quick start (5 minutes)
 
 **You need:** Python 3.10+ ([python.org](https://www.python.org/downloads) —
-on Windows tick **“Add python.exe to PATH”**), internet for real runs, and a
-free AI API key (e.g. [Google AI Studio](https://aistudio.google.com/apikey)).
-No key or internet is needed for the offline test in step 3.
+on Windows tick **“Add python.exe to PATH”**) and internet for real runs.
+The `/jobhunt` command uses deterministic matching and does not require an AI
+API key. No internet or key is needed for the offline test in step 3.
 
 ```bash
 git clone https://github.com/chayan0104/jobhunt.git
@@ -85,12 +85,10 @@ Then, for everyone:
    python -m jobhunt profile --resume resume.pdf   # creates profile.json
    ```
 
-3. **Add your AI key** to `.env` (see [Providers](#providers--secrets-env)).
-
-4. **First real run, small and no email:**
+3. **First real run, small and no email:**
 
    ```bash
-   python -m jobhunt run --limit 10
+   python -m jobhunt run --scorer keyword --limit 10
    ```
 
    Check `out/tracker.csv`. Happy? Drop `--limit`, and add `--send` when

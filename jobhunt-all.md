@@ -18,7 +18,7 @@ browser research → ATS fetch → filtering → screening → drafting → emai
 # Full run: browser research + ATS + email
 ./jobhunt-all
 
-# Claude CLI: same full run
+# Claude CLI: same full run, no AI API key needed
 claude -p "/jobhunt"
 
 # Claude CLI with an option
@@ -37,10 +37,11 @@ claude -p "/jobhunt --no-send"
 ./jobhunt-fast --send
 ```
 
-The `/jobhunt` Claude command forwards its arguments to `jobhunt-all`, so
-`/jobhunt --mock`, `/jobhunt --no-send`, and `/jobhunt --limit 10` work from
-Claude CLI. If no browser research CSV exists yet, the full run continues with
-the configured ATS boards instead of stopping.
+The `/jobhunt` Claude command uses deterministic matching and forwards its
+arguments to `jobhunt-all`, so `/jobhunt --mock`, `/jobhunt --no-send`, and
+`/jobhunt --limit 10` work from Claude CLI without an AI API key. If no browser
+research CSV exists yet, the full run continues with the configured ATS boards
+instead of stopping.
 
 ## Speed Optimizations
 
