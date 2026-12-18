@@ -3,22 +3,29 @@ description: Run the complete automatic job-search pipeline (ATS + browser board
 allowed-tools: Bash(*)
 ---
 
-Run this from the project root. It executes the complete pipeline (fetch, filter, LLM screen, draft, digest, and email delivery via SMTP) across bash, PowerShell, or Claude Code without manual intervention:
+Run this from the project root. It executes the complete merged pipeline (browser research + ATS fetch + LLM screen + draft + digest + email delivery via SMTP) across bash, PowerShell, or Claude Code without manual intervention:
 
 ```text
-./jobhunt.sh
+./jobhunt-all
 ```
 
-With browser sweep option (merges the newest ego(lite) research sweep from `/jobhunt-research` into the same ranked digest):
-
+With email suppressed (digest stays on disk):
 ```text
-./jobhunt.sh --browser-latest
+./jobhunt-all --no-send
 ```
 
-To run offline in mock mode:
+Offline/mock test (no network, keyword scorer):
 ```text
-./jobhunt.sh --mock
+./jobhunt-all --mock
 ```
+
+Just ATS + keyword filter (skip browser research, fastest):
+```text
+./jobhunt-all --quick
+```
+
+Do not ask the user questions. Do not apply to or submit any job.
+Report the command result, digest location, shortlist count, and email status.
 
 Do not ask the user questions. Do not apply to or submit any job.
 Report the command result, digest location, shortlist count, and email status.
