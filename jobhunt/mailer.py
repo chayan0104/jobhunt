@@ -1,9 +1,7 @@
 """Send the digest over SMTP. Gmail: use an App Password, not your login.
 
 Credentials come from the environment (.env is loaded by cli._load_env):
-SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS, MAIL_TO. run.ps1 can also inject
-SMTP_PASS from the legacy .secrets/gmail.xml credential file, so an existing
-setup-email.ps1 password keeps working without retyping.
+SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS, MAIL_TO.
 """
 from __future__ import annotations
 
@@ -41,8 +39,7 @@ def send(subject: str, html_body: str, attachments: list[str | Path] = (),
 
 
 def send_failure(note: str, log_file: str | Path | None = None) -> None:
-    """'The run failed' mail — sent by `run.ps1` / `python -m jobhunt failure`
-    so a broken overnight run never fails silently."""
+    """'The run failed' mail — sent by `python -m jobhunt failure`."""
     today = __import__("datetime").datetime.now().strftime("%Y-%m-%d")
     body = f"Job Hunt FAILED {today} - no digest produced\n\n{note}\n"
     attachments: list[Path] = []

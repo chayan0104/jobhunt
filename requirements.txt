@@ -3,9 +3,6 @@ requests>=2.31
 PyYAML>=6.0
 pypdf>=5.0
 
-# PDF resume generation (tools/create_resume_pdf.py) only.
-fpdf2>=2.7
-
 # Optional Anthropic provider. Gemini, Groq, OpenAI-compatible and Ollama
 # use the HTTP client dependencies above.
 anthropic>=0.40

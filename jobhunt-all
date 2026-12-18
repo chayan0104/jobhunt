@@ -1,7 +1,45 @@
 #!/usr/bin/env bash
-# Alias for unified entry point: deep sweep mode (browser research + ATS + LLM + email)
-# Browser CSV is optional; configured ATS boards are fetched when none exists.
+# One command: browser CSV + ATS boards -> deterministic match -> email.
 set -euo pipefail
 
 cd "$(dirname "$0")"
-exec ./jobhunt.sh --all "$@"
+
+PY=""
+if [[ -x .venv/Scripts/python.exe ]]; then
+  PY=".venv/Scripts/python.exe"
+elif [[ -x .venv/bin/python ]]; then
+  PY=".venv/bin/python"
+elif command -v python >/dev/null 2>&1; then
+  PY="python"
+elif command -v python3 >/dev/null 2>&1; then
+  PY="python3"
+else
+  echo "error: no python found" >&2
+  exit 1
+fi
+
+ARGS=(-m jobhunt run --browser-latest)
+SEND=1
+MOCK=0
+SCORER="keyword"
+while [[ $# -gt 0 ]]; do
+  case "$1" in
+    --no-send) SEND=0; shift ;;
+    --send) SEND=1; shift ;;
+    --mock) MOCK=1; shift ;;
+    --scorer) SCORER="$2"; shift 2 ;;
+    --limit) ARGS+=(--limit "$2"); shift 2 ;;
+    --browser-csv) ARGS+=(--browser-csv "$2"); shift 2 ;;
+    --no-ats) ARGS+=(--no-ats); shift ;;
+    *) echo "unknown option: $1" >&2; exit 2 ;;
+  esac
+done
+
+if [[ $MOCK -eq 1 ]]; then
+  ARGS+=(--mock --scorer keyword)
+else
+  ARGS+=(--scorer "$SCORER")
+  [[ $SEND -eq 1 ]] && ARGS+=(--send)
+fi
+
+exec "$PY" "${ARGS[@]}"

@@ -1,7 +1,7 @@
-"""jobhunt CLI: profile -> fetch -> prefilter -> screen -> draft -> digest -> mail.
+"""jobhunt CLI: profile -> fetch -> prefilter -> match -> digest -> mail.
 
-The agent never submits an application. It finds, filters, ranks and drafts.
-A human reads the digest, edits the note, and presses submit.
+The agent never submits an application. It finds, filters, ranks and emails.
+A human reviews the digest and presses submit.
 """
 from __future__ import annotations
 
@@ -99,7 +99,7 @@ def cmd_run(args) -> int:
     # ---- 1. fetch: ATS boards + (optionally) browser-researched boards ----
     # Broad mode: `run --browser-latest` merges the newest ego(lite) sweep
     # (LinkedIn / Naukri / Foundit / Shine / Instahyre via
-    # `python -m jobhunt boards` + the jobhunt-research skill) into the SAME
+    # `python -m jobhunt boards` + the /jobhunt browser stage) into the SAME
     # funnel, so ATS and board finds compete on one ranked list.
     print("\n[1/5] fetching boards")
     source_stats: dict[str, dict] = {}
@@ -111,7 +111,7 @@ def cmd_run(args) -> int:
             print(f"  browser: newest research sweep {latest}")
         else:
             print("  ! --browser-latest: no results/*/AI-Job-Hunt.csv yet — "
-                  "run /jobhunt-research first (see `python -m jobhunt boards`)")
+                  "the /jobhunt browser stage did not produce one")
             if not args.mock:
                 print("  continuing with configured ATS boards")
     elif (cfg.get("browser") or {}).get("auto_include_latest"):
@@ -219,7 +219,7 @@ def cmd_run(args) -> int:
     # ---- 3. screen
     scorer = "keyword" if args.scorer == "keyword" else "llm"
     if scorer == "keyword":
-        print(f"\n[3/5] screening {len(jobs)} jobs (keyword stub — DEV ONLY)")
+        print(f"\n[3/5] matching {len(jobs)} jobs deterministically")
         llm.keyword_screen(jobs, profile)
     else:
         try:
@@ -257,7 +257,7 @@ def cmd_run(args) -> int:
     # Shortlist = clears the bar AND no unresolved hard constraint. Undated
     # postings and remote roles with unstated hiring country stay in the
     # report as Needs review (with the reason attached) instead of being
-    # silently drafted for.
+    # silently shortlisted.
     for j in jobs:
         reasons = review_reasons(j, filters)
         if reasons and not j.questions:
@@ -270,11 +270,11 @@ def cmd_run(args) -> int:
     print(f"  {len(shortlist)} scored >= {threshold} with no unresolved constraints")
 
     # ---- 4. draft
-    print(f"\n[4/5] drafting kits for {len(shortlist)}")
+    print(f"\n[4/5] optional drafts for {len(shortlist)}")
     if not shortlist:
         print("  nothing cleared the threshold")
     elif scorer == "keyword" or args.no_draft:
-        print("  skipped (keyword scorer / --no-draft)")
+        print("  skipped (deterministic scorer)")
     else:
         try:
             provider, model = resolve("draft")
@@ -300,7 +300,7 @@ def cmd_run(args) -> int:
     run_dir, _summary, attachments = report_mod.write_report(
         jobs, {j.job_id for j in shortlist}, scanned, passed_filters, store.stats(),
         source_stats=source_stats, duplicates_removed=dupes_removed)
-    print(f"  wrote {run_dir}/AI-Job-Hunt.csv + summary.md, drafts in drafts/{run_dir.name}/")
+    print(f"  wrote {run_dir}/AI-Job-Hunt.csv + summary.md")
 
     sent = False
     if args.send:
@@ -355,25 +355,14 @@ def cmd_import(args) -> int:
     return 0
 
 
-# ------------------------------------------------------- boards + targets --
-def _targets(args) -> list:
-    path = Path(args.targets)
-    if not path.exists():
-        print(f"targets file not found: {path}")
-        return []
-    return boards_mod.targets_for_section(
-        boards_mod.parse_targets(path.read_text(encoding="utf-8")), args.section)
-
-
+# --------------------------------------------------------------- boards --
 def cmd_boards(args) -> int:
     """Print (or write) the ego(lite) search plan: one Space per board."""
     cfg = _cfg(args.config)
     plan = boards_mod.build_search_plan(cfg, cities=args.cities)
-    targets = _targets(args)
     if args.out:
-        Path(args.out).write_text(boards_mod.plan_to_markdown(plan, targets),
-                                  encoding="utf-8")
-        print(f"wrote {args.out} ({len(plan.steps)} searches, {len(targets)} target companies)")
+        Path(args.out).write_text(boards_mod.plan_to_markdown(plan), encoding="utf-8")
+        print(f"wrote {args.out} ({len(plan.steps)} searches)")
     else:
         for label, steps in plan.by_source().items():
             s0 = steps[0]
@@ -384,27 +373,8 @@ def cmd_boards(args) -> int:
                 print(f"    ... and {len(steps) - 2} more (use --out for every URL)")
     for skipped in plan.skipped:
         print(f"  skipped: {skipped}")
-    print(f"\n{len(plan.steps)} searches across {len(plan.by_source())} sources; "
-          f"{len(targets)} target companies"
-          + (f" in section {args.section}" if args.section else ""))
-    print("Run /jobhunt-research in Claude Code for the browser sweep, then:")
-    print("  python -m jobhunt run --browser-latest   # ATS + boards, one ranked list")
-    return 0
-
-
-def cmd_targets(args) -> int:
-    """List targets.md companies (run-plan sections 1-4)."""
-    targets = _targets(args)
-    if not targets:
-        return 1
-    current = None
-    for t in targets:
-        if t.priority != current:
-            current = t.priority
-            print(f"\nPriority {t.priority}: {t.section}")
-        print(f"  {t.company:<38} {t.careers_url}")
-    print(f"\ntotal: {len(targets)} companies"
-          + (f" (section {args.section})" if args.section else ""))
+    print(f"\n{len(plan.steps)} searches across {len(plan.by_source())} sources")
+    print("Run /jobhunt for the browser sweep + ATS merge + email.")
     return 0
 
 
@@ -440,7 +410,7 @@ def cmd_stats(args) -> int:
 
 
 def cmd_failure(args) -> int:
-    """Mail a FAILED notice (used by run.ps1 when the pipeline itself dies)."""
+    """Mail a FAILED notice for a wrapper run."""
     try:
         mailer.send_failure(args.note, args.log)
     except Exception as e:
@@ -453,7 +423,7 @@ def main(argv=None) -> int:
     _load_env()
     p = argparse.ArgumentParser(
         prog="jobhunt",
-        description="Personal job-search agent. Finds and drafts; never submits.")
+        description="Personal job-search agent. Finds and matches; never submits.")
     p.add_argument("--config", default="config.yaml")
     sub = p.add_subparsers(dest="cmd", required=True)
 
@@ -465,11 +435,11 @@ def main(argv=None) -> int:
     sr = sub.add_parser("run", help="run the daily pipeline")
     sr.add_argument("--mock", action="store_true", help="bundled fixtures, no network")
     sr.add_argument("--scorer", choices=["llm", "keyword", "claude"], default="keyword",
-                    help="keyword = offline stub, needs no API key ('claude' is an "
+                    help="keyword = deterministic keyless matcher ('claude' is an "
                          "alias for 'llm', kept for older docs)")
     sr.add_argument("--no-draft", action="store_true", help="skip the expensive stage")
     sr.add_argument("--send", action="store_true", help="actually email the digest")
-    sr.add_argument("--limit", type=int, help="cap jobs sent to the LLM (cost guard)")
+    sr.add_argument("--limit", type=int, help="cap matched jobs")
     sr.add_argument("--browser-csv", action="append", metavar="PATH",
                     help="merge an ego(lite) research CSV (repeatable): "
                          "LinkedIn/Naukri/Foundit/Shine/Instahyre finds join the ATS funnel")
@@ -484,18 +454,10 @@ def main(argv=None) -> int:
     si.set_defaults(func=cmd_import)
 
     sb = sub.add_parser("boards", help="ego(lite) search plan for all signed-in boards")
-    sb.add_argument("--section", type=int, choices=[1, 2, 3, 4],
-                    help="only this targets.md priority section (run plan)")
-    sb.add_argument("--targets", default="targets.md")
     sb.add_argument("--cities", action="store_true",
                     help="add per-city LinkedIn/Indeed searches (search-links matrix)")
-    sb.add_argument("--out", help="write the full plan (every URL + targets) to this .md file")
+    sb.add_argument("--out", help="write the full browser search plan")
     sb.set_defaults(func=cmd_boards)
-
-    st = sub.add_parser("targets", help="list target companies from targets.md")
-    st.add_argument("--section", type=int, choices=[1, 2, 3, 4])
-    st.add_argument("--targets", default="targets.md")
-    st.set_defaults(func=cmd_targets)
 
     sa = sub.add_parser("applied", help="mark a job_id as applied")
     sa.add_argument("job_id")

@@ -1,9 +1,7 @@
 # jobhunt configuration — tailored to Chayan Samanta from cv.md + preferences.md.
 # Everything tunable lives here — no editing Python.
 #
-# Tune `filters` first. It is deterministic, free, and it is what keeps the
-# LLM bill small: roughly 2000 raw postings -> a few dozen candidates before a
-# single token is spent.
+# Tune `filters` first. It is deterministic and free.
 #
 # Source of truth: preferences.md (target roles, locations, seniority) and
 # cv.md (5+ years, DevOps/DevSecOps, BFSI). Keep the three in sync.
@@ -73,9 +71,8 @@ filters:
     - india
 
   # If true, anything reading as remote passes the location gate.
-  # NOTE: this lets "Remote - Global" through the free gate; the LLM screen
-  # then penalises roles that do not hire in India (preferences.md requires
-  # India remote-hiring eligibility). That split is deliberate and cheap.
+  # NOTE: this lets "Remote - Global" through the free gate; the matcher then
+  # penalises roles that do not hire in India.
   allow_remote: true
 
   # Drop postings older than this. Set to null to disable.
@@ -87,7 +84,7 @@ filters:
   # AWS+GCP multi-cloud roles are kept. Set false to disable the gate.
   exclude_gcp_without_aws: true
 
-# --- LLM stages (optimized for speed) -------------------------------------
+# --- Optional AI stages ----------------------------------------------------
 screen_batch_size: 16     # jobs per screening call - doubled for fewer API calls
 screen_retries: 1         # retry a failed screening batch once before fallback
 screen_fallback: true     # failed/omitted batches get deterministic matcher scores
@@ -108,10 +105,8 @@ digest_file: out/digest.html
 tracker_csv: out/tracker.csv
 
 # --- broad search: signed-in boards + run limits (preferences.md) -----------
-# `python -m jobhunt boards` builds the ego(lite) plan from this section:
-# one Space per board, >=1 search per title family per available board.
-# Sign in inside ego(lite), flip signed_in, and the board joins the plan.
-# Indeed stays try-once: skip + report on Cloudflare/CAPTCHA, never bypass.
+# `python -m jobhunt boards` builds one ego(lite) search plan per configured board.
+# Sign in inside ego(lite), then set signed_in: true for that board.
 experience_filter: [4, 8]   # years, used in Foundit/Naukri/Shine search URLs
 
 boards:
@@ -127,16 +122,10 @@ boards:
   glassdoor: {signed_in: true}
 
 limits:
-  max_listings: 120       # unique potentially-relevant listings per run (preferences.md;
-                          # raised 80 -> 120 on 2026-12-15: deterministic pre-ranking now
-                          # spends the LLM budget on the best fits, so a larger cap
-                          # buys coverage without buying junk)
+  max_listings: 120       # unique potentially-relevant listings per run
   max_age_days: 14         # mirrors filters.max_age_days; kept here for the browser plan
-  draft_count: 5          # == max_per_digest
-  company_pages_share: 0.25   # max share of the listing budget for targets.md pages
 
 browser:
   # true = every `run` also merges the newest results/*/AI-Job-Hunt.csv
-  # (the /jobhunt-research sweep). Default false: use --browser-latest
-  # explicitly so a stale sweep never re-enters a daily digest unnoticed.
+  # produced by the /jobhunt browser stage. Default false.
   auto_include_latest: false

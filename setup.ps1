@@ -40,6 +40,5 @@ if ($pass) {
 }
 
 Write-Host ""
-Write-Host "Setup done. Test offline first:  .\.venv\Scripts\python.exe -m jobhunt run --mock --scorer keyword"
-Write-Host "Then a real (no-mail) run:       .\run.ps1 -NoSend"
-Write-Host "Then the automatic run + mail:   .\run.ps1"
+Write-Host "Setup done. Test offline:  claude -p '/jobhunt --mock'"
+Write-Host "Run the complete workflow: claude -p '/jobhunt'"

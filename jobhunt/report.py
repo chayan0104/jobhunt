@@ -123,7 +123,6 @@ def write_report(jobs: list[Job], shortlist_ids: set[str], scanned: int,
     run_dir = _unique_dir(Path(results_dir), rid)
     run_dir.mkdir(parents=True, exist_ok=True)
     drafts_path = Path(drafts_dir) / run_dir.name
-    drafts_path.mkdir(parents=True, exist_ok=True)
     checked = now.strftime("%Y-%m-%d")
 
     ordered = ranked_jobs(jobs, shortlist_ids)
@@ -137,6 +136,7 @@ def write_report(jobs: list[Job], shortlist_ids: set[str], scanned: int,
         base = f"{rank[id(j)]}-{_slug(j.company)}-{_slug(j.title)}"
         files = []
         if d.get("cover_note"):
+            drafts_path.mkdir(parents=True, exist_ok=True)
             p = drafts_path / f"{base}-cover.md"
             p.write_text(
                 "Draft — review before use\n\n"
@@ -150,6 +150,7 @@ def write_report(jobs: list[Job], shortlist_ids: set[str], scanned: int,
                 encoding="utf-8")
             files.append(p)
         if d.get("outreach_note"):
+            drafts_path.mkdir(parents=True, exist_ok=True)
             p = drafts_path / f"{base}-outreach.md"
             p.write_text(
                 "Draft — review before use\n\n"
@@ -225,7 +226,7 @@ def write_report(jobs: list[Job], shortlist_ids: set[str], scanned: int,
         f"- Duplicates removed (cross-source): {duplicates_removed}",
         f"- Passed title/location/freshness filters: {passed_filters}",
         f"- New candidates scored: {len(jobs)}",
-        f"- Shortlist (drafted): {n_short}",
+        f"- Shortlist: {n_short}",
         f"- Needs review / below threshold: {len(jobs) - n_short}",
         f"- Tracker: {stats.get('tracked', 0)} seen · {stats.get('applied', 0)} applied",
         "",
@@ -256,7 +257,7 @@ def write_report(jobs: list[Job], shortlist_ids: set[str], scanned: int,
         "## Next steps",
         "",
         "Open each listing, confirm it is still open and India/target-city eligible,",
-        "edit the drafts in `drafts/" + run_dir.name + "/`, and apply yourself.",
+        "and apply yourself.",
         "Nothing was applied for and no messages were sent to anyone.",
         "",
         f"CSV: `results/{run_dir.name}/AI-Job-Hunt.csv` "

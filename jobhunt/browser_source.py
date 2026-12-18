@@ -1,6 +1,6 @@
 """Board source for listings researched in the browser (ego(lite) skill).
 
-The jobhunt-research skill writes results/<run-id>/AI-Job-Hunt.csv. This module
+The /jobhunt browser stage writes results/<run-id>/AI-Job-Hunt.csv. This module
 reads that CSV back into Job objects so browser-found roles go through the same
 store/dedupe/digest path as the Greenhouse, Lever and Ashby boards.
 

@@ -37,7 +37,7 @@
 - Preferred tools, technologies, or responsibilities: AWS (EKS, Terraform, IAM, VPC), Jenkins/CI-CD, Kubernetes, DevSecOps security scanning (Trivy, Checkov, SonarQube, SAST/DAST), Linux/RHEL automation
 - Other nice-to-haves: Platform engineering, automated deployment tooling, observability (Prometheus, Grafana, Dynatrace)
 
-## Job boards (I am signed in to all five)
+## Job boards
 
 - LinkedIn: signed in. Remote and Hybrid, past 7 days, no salary filter.
 - Naukri: signed in. Experience 4 to 8 years, freshest first.
@@ -49,23 +49,20 @@
 
 Rules for all boards:
 - Never enter passwords, solve verification checks, or create accounts. If a board asks for login or verification, skip it and report it.
-- If a board shows that I have already applied to a role, mark it "Already applied" and do not draft for it.
+- If a board shows that I have already applied to a role, mark it "Already applied" and exclude it.
 - Do not exclude a recent, relevant listing only because it was not opened; keep it as "Needs review".
 
 ## How long and how much to search
 
 - Posting window: Last 7 days only, on every run. Keep undated listings only as "Needs review."
-- Maximum unique, potentially relevant listings to inspect: 120 across all sources. (Raised from 80 on 2026-12-15 — deterministic pre-ranking spends the LLM budget on the best fits first.)
-- Maximum browsing time: 90 minutes across all sources, including company research for drafts.
+- Maximum unique, potentially relevant listings to inspect: 120 across all sources.
+- Maximum browsing time: 90 minutes across all sources.
 - Per-source minimum: at least one targeted search per role type on every board before spending extra time on any one source.
-- Company career pages: no more than about 25% of the listing budget.
-- Draft count: Up to 5 shortlisted roles.
-- Source priority: LinkedIn, Naukri, Foundit, Shine, Instahyre, then other optional boards, Indeed, and the official career pages in targets.md.
+- Source priority: LinkedIn, Naukri, Foundit, Shine, Instahyre, Indeed,
+  Cutshort, Wellfound, Hirist, and Glassdoor.
 - User time zone: Asia/Kolkata
 
 ## Where to save results
 
-- Google Sheets: Create a new spreadsheet for each run when access is available.
-- Existing spreadsheet URL: Not specified
+- Google Sheets: Not used.
 - Local backup: Always save the CSV and run summary in results/<run-id>/.
-- Drafts: Save in drafts/<run-id>/.

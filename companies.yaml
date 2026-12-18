@@ -13,11 +13,8 @@
 #   https://api.ashbyhq.com/posting-api/job-board/<slug>?includeCompensation=true
 #   https://api.smartrecruiters.com/v1/companies/<slug>/postings?limit=100&offset=<n>
 #
-# Merged from: the PWP kit's example boards + targets.md priorities (BFSI /
-# FinTech / Cloud-SaaS). Indian BFSI firms on targets.md mostly hire via
-# Workday/custom portals with no public ATS API — those stay in targets.md
-# for the optional browser mode (docs/browser-mode/); they cannot be polled
-# by this pipeline. Add a board here whenever you confirm its slug.
+# The public ATS set is separate from the browser-board set in config.yaml.
+# Add a company here whenever you confirm its public ATS slug.
 
 companies:
   # --- India product / SaaS (high DevOps/SRE volume, India hiring) ---
@@ -30,7 +27,7 @@ companies:
   - {ats: greenhouse, slug: jfrog,      name: JFrog}
 
   # --- Global product / platform (remote-friendly; the location gate and
-  #     the LLM screen keep only India-eligible / target-city roles) ---
+  #     deterministic filters keep only India-eligible / target-city roles) ---
   - {ats: greenhouse, slug: stripe,     name: Stripe}
   - {ats: greenhouse, slug: databricks, name: Databricks}
   - {ats: greenhouse, slug: cloudflare, name: Cloudflare}
@@ -67,10 +64,6 @@ companies:
   - {ats: greenhouse, slug: anthropic,  name: Anthropic}   # 10 devops-family hits (mostly US-located; gate handles)
   - {ats: greenhouse, slug: discord,    name: Discord}     # small board (27 jobs), QA/DevOps title present
 
-  # --- SmartRecruiters (fourth ATS, added 2026-12-15): the only public API
-  # where large India employers appear — Freshworks (112 postings, incl.
-  # Site Reliability) and Swiggy (141) probed live. Most other Indian
-  # employers (Razorpay, PhonePe, Zoho, big IT services) return 0 postings
-  # here; they stay reachable only via the browser sweep in targets.md. ---
+  # --- SmartRecruiters ---
   - {ats: smartrecruiters, slug: freshworks, name: Freshworks}
   - {ats: smartrecruiters, slug: swiggy,     name: Swiggy}

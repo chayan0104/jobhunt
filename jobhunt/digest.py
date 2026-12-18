@@ -44,7 +44,7 @@ _ATS_DISPLAY = {"greenhouse": "Greenhouse", "lever": "Lever",
                 "ashby": "Ashby", "smartrecruiters": "SmartRecruiters"}
 
 # Email results table: the attached CSV's columns plus a Source tag. The slim
-# CSV contract stays 6 columns (jobhunt-research skill); Source is mail-only.
+# CSV contract stays 6 columns (/jobhunt browser stage); Source is mail-only.
 RESULT_COLUMNS = ["Title", "Company", "Source", "Employment type", "Location",
                   "Remote eligibility", "Official URL"]
 
@@ -289,7 +289,7 @@ def build(jobs: list[Job], scanned: int, candidates: int, stats: dict,
     if jobs:
         body = "".join(_card(j) for j in jobs)
         body = (f'<div style="color:{TEXT};font-size:16px;font-weight:800;'
-                f'margin:18px 0 10px 0;">Top matches — drafted for you</div>{body}')
+                f'margin:18px 0 10px 0;">Top matches</div>{body}')
     else:
         body = (f'<div style="background:{CARD};border:1px solid {LINE};border-radius:12px;'
                 f'padding:24px;color:{MUTED};font-size:14px;">Scanned {scanned} postings, '
@@ -315,8 +315,7 @@ font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;">
   {table_html}
   <div style="color:{MUTED};font-size:11px;line-height:1.6;margin-top:18px;
        border-top:1px solid {LINE};padding-top:14px;">
-    Drafts are starting points, not send-ready. Read the JD, edit the note,
-    then submit it yourself.
+    Review each listing and submit it yourself.
   </div>
 </div></body></html>"""
     return subject, html_doc
@@ -354,8 +353,7 @@ def build_text(jobs: list[Job], scanned: int, candidates: int, stats: dict,
             vals = _row_values(j)
             lines.append("\t".join(v.replace("\t", " ").replace("\n", " ") for v in vals))
         lines.append("")
-    lines.append("Drafts are starting points, not send-ready. Read the JD, "
-                 "edit the note, then submit it yourself.")
+    lines.append("Review each listing and submit it yourself.")
     return "\n".join(lines) + "\n"
 
 

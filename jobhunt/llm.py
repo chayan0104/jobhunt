@@ -388,7 +388,7 @@ def draft(jobs: list[Job], profile: dict, jd_chars: int = 6000,
 # ------------------------------------------------- offline scorer (no API) ---
 
 def keyword_screen(jobs: list[Job], profile: dict, **_) -> list[Job]:
-    """DEV ONLY (--mock/--scorer keyword): the deterministic matcher.
+    """The keyless deterministic matcher.
 
     Same 5-dimension rubric shape as the LLM screen, scored offline from
     the skill lexicon in matcher.py. Reasons are flagged "[deterministic]"

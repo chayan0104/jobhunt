@@ -1,3 +1,0 @@
-#!/usr/bin/env bash
-# Alias for unified entry point: fast mode (ATS + keyword only, no LLM)
-exec ./jobhunt.sh --fast "$@"
