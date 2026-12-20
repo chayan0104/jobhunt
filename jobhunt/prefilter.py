@@ -123,7 +123,7 @@ def review_reasons(job: Job, cfg: dict) -> list[str]:
     locs = [l.lower() for l in (cfg.get("locations") or [])]
 
     if not _parse_date(job.posted_at):
-        reasons.append("Posting date not stated — age unverified (last-14-days rule)")
+        reasons.append("Posting date not stated — age unverified (last-7-days rule)")
 
     hay = f"{job.location} {job.remote_eligibility or ''}".lower()
     is_remote = any(h in hay for h in REMOTE_HINTS)

@@ -77,7 +77,7 @@ filters:
 
   # Drop postings older than this. Set to null to disable.
   # Standing rule: ONLY the last 7 days, on every run.
-  max_age_days: 14
+  max_age_days: 7
 
   # AWS-first: drop GCP-primary roles — GCP/Google Cloud (or GKE) named in the
   # title/JD/skills and AWS never mentioned. Cloud-agnostic DevOps roles and
@@ -123,7 +123,7 @@ boards:
 
 limits:
   max_listings: 120       # unique potentially-relevant listings per run
-  max_age_days: 14         # mirrors filters.max_age_days; kept here for the browser plan
+  max_age_days: 7         # mirrors filters.max_age_days; kept here for the browser plan
 
 browser:
   # true = every `run` also merges the newest results/*/AI-Job-Hunt.csv

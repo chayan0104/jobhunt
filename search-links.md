@@ -77,15 +77,15 @@ One ego(lite) Space per source. Per-source minimum from preferences.md: at least
 
 | Family | Title | Location | Search |
 |---|---|---|---|
-| devops | DevOps Engineer | India | [open](https://in.indeed.com/jobs?q=DevOps%20Engineer&l=India&fromage=14) |
-| devops | AWS DevOps Engineer | India | [open](https://in.indeed.com/jobs?q=AWS%20DevOps%20Engineer&l=India&fromage=14) |
-| devops | Release Engineer | India | [open](https://in.indeed.com/jobs?q=Release%20Engineer&l=India&fromage=14) |
-| devops | CI/CD Engineer | India | [open](https://in.indeed.com/jobs?q=CI%2FCD%20Engineer&l=India&fromage=14) |
-| devsecops | DevSecOps Engineer | India | [open](https://in.indeed.com/jobs?q=DevSecOps%20Engineer&l=India&fromage=14) |
-| sre-platform | Site Reliability Engineer | India | [open](https://in.indeed.com/jobs?q=Site%20Reliability%20Engineer&l=India&fromage=14) |
-| sre-platform | Platform Engineer | India | [open](https://in.indeed.com/jobs?q=Platform%20Engineer&l=India&fromage=14) |
-| cloud-infra | Cloud Infrastructure Engineer | India | [open](https://in.indeed.com/jobs?q=Cloud%20Infrastructure%20Engineer&l=India&fromage=14) |
-| cloud-infra | Cloud Operations Engineer | India | [open](https://in.indeed.com/jobs?q=Cloud%20Operations%20Engineer&l=India&fromage=14) |
+| devops | DevOps Engineer | India | [open](https://in.indeed.com/jobs?q=DevOps%20Engineer&l=India&fromage=7) |
+| devops | AWS DevOps Engineer | India | [open](https://in.indeed.com/jobs?q=AWS%20DevOps%20Engineer&l=India&fromage=7) |
+| devops | Release Engineer | India | [open](https://in.indeed.com/jobs?q=Release%20Engineer&l=India&fromage=7) |
+| devops | CI/CD Engineer | India | [open](https://in.indeed.com/jobs?q=CI%2FCD%20Engineer&l=India&fromage=7) |
+| devsecops | DevSecOps Engineer | India | [open](https://in.indeed.com/jobs?q=DevSecOps%20Engineer&l=India&fromage=7) |
+| sre-platform | Site Reliability Engineer | India | [open](https://in.indeed.com/jobs?q=Site%20Reliability%20Engineer&l=India&fromage=7) |
+| sre-platform | Platform Engineer | India | [open](https://in.indeed.com/jobs?q=Platform%20Engineer&l=India&fromage=7) |
+| cloud-infra | Cloud Infrastructure Engineer | India | [open](https://in.indeed.com/jobs?q=Cloud%20Infrastructure%20Engineer&l=India&fromage=7) |
+| cloud-infra | Cloud Operations Engineer | India | [open](https://in.indeed.com/jobs?q=Cloud%20Operations%20Engineer&l=India&fromage=7) |
 
 ## Space F — Cutshort
 

@@ -87,7 +87,7 @@ def search_url(board: str, title: str, location: str = "India",
                 f"&location={_enc(location)}&f_TPR=r1209600")  # past 7 days
     if board == "indeed":
         return (f"https://in.indeed.com/jobs?q={_enc(title)}"
-                f"&l={_enc(location)}&fromage=14")
+                f"&l={_enc(location)}&fromage=7")
     if board == "foundit":
         return (f"https://www.foundit.in/srp/results?query={_q(title)}"
                 f"&experienceRanges={lo}~{hi}")
