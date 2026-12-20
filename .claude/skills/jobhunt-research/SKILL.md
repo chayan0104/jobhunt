@@ -18,7 +18,7 @@ actions in the current turn.
 ## 1. Generate the compact search plan
 
 ```
-.\.venv\Scripts\python.exe -m jobhunt boards --out search-links.md
+./.venv/Scripts/python.exe -m jobhunt boards --out search-links.md
 ```
 
 Read `cv.md`, `preferences.md`, and `search-links.md`. Do not edit them.
