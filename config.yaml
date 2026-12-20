@@ -1,61 +1,62 @@
-# jobhunt configuration — tailored to Chayan Samanta from cv.md + preferences.md.
+# jobhunt configuration — tailored to Chayan Samanta (AWS DevOps / SRE, 5+ yrs, BFSI).
 # Everything tunable lives here — no editing Python.
-#
 # Tune `filters` first. It is deterministic and free.
-#
-# Source of truth: preferences.md (target roles, locations, seniority) and
-# cv.md (5+ years, DevOps/DevSecOps, BFSI). Keep the three in sync.
+# Source of truth: preferences.md, cv.md, profile.json. Keep them in sync.
 
 filters:
   # Title regexes, matched case-insensitively against the job title only.
   # A title must match at least one include AND zero excludes.
   include_titles:
-    - '\bdevops\b.*\bengineer\b'
-    - '\bengineer\b.*\bdevops\b'
+    - '\bdevops\b'                       # covers "DevOps Engineer", "Senior DevOps", "DevOps Lead" etc.
     - '\bdevsecops\b'
-    - '\bdevops\b'
-    - 'site reliability engineer'
+    - 'site reliability'
+    - '\breliability engineer\b'
     - '\bsre\b'
-    - '\bplatform engineer\b'
     - '\bplatform\b.*\bengineer\b'
+    - '\bengineer\b.*\bplatform\b'
     - '\bcloud\b.*\bengineer\b'
     - '\bengineer\b.*\bcloud\b'
-    - '\binfrastructure engineer\b'
-    - '\bcloud infrastructure\b'
-    - '\brelease engineer\b'
-    - '\bsystems engineer\b'
-    # Added 2026-12-15: common Indian/global title variants for the same
-    # work (verified against live boards — these titles exist in volume and
-    # the old list missed them, shrinking the funnel before scoring).
-    - '\bsite reliability\b'
     - '\bcloud operations\b'
+    - '\bcloud infrastructure\b'
+    - '\binfrastructure\b.*\bengineer\b'
+    - '\brelease engineer\b'
+    - '\bbuild (and|&) release\b'
     - '\bproduction engineer\b'
-    - '\bci/cd\b.*\bengineer\b'
-    - '\bkubernetes\b.*\bengineer\b'
+    - '\bproduction support engineer\b'
+    - '\bobservability engineer\b'
+    - '\bci/cd\b'
+    - '\b(kubernetes|k8s|eks)\b'
     - '\baws\b.*\bengineer\b'
     - '\bengineer\b.*\baws\b'
-    - '\binfrastructure\b.*\bengineer\b'
+    # Removed: '\bsystems engineer\b' — mostly generic IT/app "Systems Engineer"
+    # roles (volume noise); the specific families above already catch real ones.
 
   # Anything matching these is dropped even if an include matched.
-  # Senior IS included on purpose: at 5+ years a Senior DevOps role is the
-  # target, unlike the original generic kit which excluded it. Staff /
-  # Principal / management are out (individual-contributor preference).
+  # Senior IS included on purpose. Staff / Principal / management are out (IC preference).
   exclude_titles:
-    - '\b(staff|principal|distinguished|fellow|architect)\b'      # too senior
+    - '\b(staff|principal|distinguished|fellow|architect)\b'
     - '\b(director|vp|vice president|head of|chief|cto)\b'
-    - '\b(manager|management)\b'                                  # people-management track
-    - '\b(intern|internship|apprentice|trainee)\b'                # too junior
-    - '\b(sales|account executive|marketing|recruit|support|success)\b'
-    - '\b(frontend|front-end|ios|android|mobile|game|designer)\b' # wrong discipline
+    - '\b(manager|management)\b'
+    - '\b(intern|internship|apprentice|trainee)\b'
+    - '\b(sales|account executive|marketing|recruit\w*)\b'
+    # Was '\b(...support|success)\b', which wrongly killed "Production Support
+    # Engineer" / "DevOps Support Engineer". Now only customer-facing support.
+    - '\b(customer|technical|client) (support|success)\b'
+    - '\bsupport (executive|associate|analyst|specialist)\b'
+    - '\b(frontend|front-end|ios|android|mobile|game|designer)\b'
     - '\b(data scientist|machine learning scientist|research scientist)\b'
-    - '\b(qa|quality assurance|sdet|test engineer|automation test|manual test)\b'  # testing roles, not DevOps
-    - '\bmlops\b'                        # ML platform: no evidence in profile
-    - '\b(software|backend|back-end|full-stack|fullstack)\b.*\bengineer\b'  # app-dev roles, not DevOps
-    - '\bengineer\b.*\b(backend|back-end|frontend|front-end)\b'
+    - '\b(qa|quality assurance|sdet|test engineer|automation test|manual test)\b'
+    - '\bmlops\b'
+    - '\bdata engineer\b'
+    - '\b(network|desktop|helpdesk|help desk) engineer\b'
+    - '\b(soc|security) analyst\b'
+    # App-dev roles are dropped UNLESS the title also names a DevOps/SRE/platform/
+    # cloud word, so "Software Engineer - SRE" or "Backend Platform Engineer"
+    # survive (the old rule dropped them before scoring).
+    - '^(?!.*\b(devops|devsecops|sre|site reliability|platform|cloud|infrastructure|aws|kubernetes)\b).*\b(software|backend|back-end|full-stack|fullstack)\b.*\bengineer\b'
+    - '^(?!.*\b(devops|devsecops|sre|site reliability|platform|cloud|infrastructure|aws|kubernetes)\b).*\bengineer\b.*\b(backend|back-end|frontend|front-end)\b'
 
   # Substrings matched against "<location> <title>", case-insensitive.
-  # From preferences.md: Remote (India), Kolkata, Bengaluru, Hyderabad,
-  # Pune, Chennai, Mumbai, NCR (Gurugram, Noida, Delhi).
   locations:
     - kolkata
     - bangalore
@@ -64,38 +65,40 @@ filters:
     - pune
     - chennai
     - mumbai
+    - navi mumbai
     - gurugram
     - gurgaon
     - noida
+    - greater noida
     - delhi
+    - new delhi
+    - ncr
     - india
 
-  # If true, anything reading as remote passes the location gate.
-  # NOTE: this lets "Remote - Global" through the free gate; the matcher then
-  # penalises roles that do not hire in India.
+  # If true, anything reading as remote passes the location gate; the matcher
+  # then penalises roles that do not hire in India.
   allow_remote: true
 
-  # Drop postings older than this. Set to null to disable.
   # Standing rule: ONLY the last 7 days, on every run.
   max_age_days: 7
 
-  # AWS-first: drop GCP-primary roles — GCP/Google Cloud (or GKE) named in the
-  # title/JD/skills and AWS never mentioned. Cloud-agnostic DevOps roles and
-  # AWS+GCP multi-cloud roles are kept. Set false to disable the gate.
+  # AWS-first: drop GCP-primary roles (GCP named, AWS never mentioned).
+  # Keep true. This gate needs the FULL JD, so it must run before any
+  # truncation (screen_jd_chars only affects what the LLM sees).
   exclude_gcp_without_aws: true
 
 # --- Optional AI stages ----------------------------------------------------
-screen_batch_size: 16     # jobs per screening call - doubled for fewer API calls
-screen_retries: 1         # retry a failed screening batch once before fallback
-screen_fallback: true     # failed/omitted batches get deterministic matcher scores
-                          # (matcher.py) instead of being dropped unscored
-screen_jd_chars: 800      # reduced from 1400 for faster LLM calls
-draft_jd_chars: 6000      # JD truncation for drafting
-score_threshold: 7.0      # below this, no draft and no digest slot
-max_per_digest: 5         # hard cap on expensive draft calls per run
+screen_batch_size: 12     # 16 -> 12: longer JD excerpts below, keep each call a sane size
+screen_retries: 1
+screen_fallback: true
+screen_jd_chars: 1500     # 800 -> 1500: 800 chars often cut off before the stack list
+                          # (AWS/EKS/Terraform/GCP mentions), hurting scoring accuracy
+draft_jd_chars: 6000
+score_threshold: 6.0      # raise to 6.5-7 if the digest is noisy; lower if it is empty
+max_per_digest: 8         # 5 -> 8: with a 7-day window and ~6.0 cutoff, 5 slots drops good roles
 
 # --- fetch parallelization -------------------------------------------------
-max_workers: 12           # parallel ATS fetches (was 8), reduces total fetch time
+max_workers: 12
 
 # --- paths ------------------------------------------------------------------
 companies_file: companies.yaml
@@ -105,9 +108,7 @@ digest_file: out/digest.html
 tracker_csv: out/tracker.csv
 
 # --- broad search: signed-in boards + run limits (preferences.md) -----------
-# `python -m jobhunt boards` builds one ego(lite) search plan per configured board.
-# Sign in inside ego(lite), then set signed_in: true for that board.
-experience_filter: [4, 8]   # years, used in Foundit/Naukri/Shine search URLs
+experience_filter: [4, 8]
 
 boards:
   linkedin:  {signed_in: true}
@@ -115,17 +116,15 @@ boards:
   foundit:   {signed_in: true}
   shine:     {signed_in: true}
   instahyre: {signed_in: true}
-  indeed:    {signed_in: true}
-  cutshort:  {signed_in: true}   # optional boards: enable when signed in
+  indeed:    {signed_in: true}   # preferences: try once, skip on Cloudflare/CAPTCHA
+  cutshort:  {signed_in: true}
   wellfound: {signed_in: true}
   hirist:    {signed_in: true}
   glassdoor: {signed_in: true}
 
 limits:
-  max_listings: 120       # unique potentially-relevant listings per run
-  max_age_days: 7         # mirrors filters.max_age_days; kept here for the browser plan
+  max_listings: 120
+  max_age_days: 7
 
 browser:
-  # true = every `run` also merges the newest results/*/AI-Job-Hunt.csv
-  # produced by the /jobhunt browser stage. Default false.
   auto_include_latest: false

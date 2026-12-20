@@ -64,6 +64,22 @@ companies:
   - {ats: greenhouse, slug: anthropic,  name: Anthropic}   # 10 devops-family hits (mostly US-located; gate handles)
   - {ats: greenhouse, slug: discord,    name: Discord}     # small board (27 jobs), QA/DevOps title present
 
+  # --- added 2026-12-20: UNVERIFIED slugs (not probed live). Run the HTTP-200
+  # probe first; delete any that report 0 jobs or a non-200 status. Chosen for
+  # AWS/Kubernetes/SRE-heavy infra teams with India offices. ---
+  - {ats: greenhouse, slug: postman,    name: Postman}
+  - {ats: greenhouse, slug: rubrik,     name: Rubrik}
+  - {ats: greenhouse, slug: hashicorp,  name: HashiCorp}
+  - {ats: greenhouse, slug: newrelic,   name: New Relic}
+  - {ats: greenhouse, slug: pagerduty,  name: PagerDuty}
+  - {ats: greenhouse, slug: sumologic,  name: Sumo Logic}
+  - {ats: greenhouse, slug: netskope,   name: Netskope}
+  - {ats: greenhouse, slug: cohesity,   name: Cohesity}
+
+  # NOTE: BFSI / enterprise employers (TCS, Infosys, banks, insurers) mostly use
+  # Workday/SuccessFactors, which these four ATS APIs don't cover. Those come
+  # through the job boards in config.yaml, not here.
+
   # --- SmartRecruiters ---
   - {ats: smartrecruiters, slug: freshworks, name: Freshworks}
   - {ats: smartrecruiters, slug: swiggy,     name: Swiggy}
