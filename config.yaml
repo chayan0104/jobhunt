@@ -48,6 +48,9 @@ filters:
     - '\b(qa|quality assurance|sdet|test engineer|automation test|manual test)\b'
     - '\bmlops\b'
     - '\bdata engineer\b'
+    - '\bmachine learning\b'
+    - '\bml engineer\b'
+    - '\bdeep learning\b'
     # AI Platform / AI Mode roles are excluded: user wants DevOps/AWS/SRE roles,
     # not ML-platform or AI-mode engineering titles (e.g. "AI Platform: AI Model
     # Services"). Match the AI Platform/AI Mode label anywhere in the title.
