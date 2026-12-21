@@ -5,7 +5,7 @@
 #   name:  whatever you want to see in the digest
 #
 # Every slug below was verified live against its public ATS endpoint on
-# 2026-12-14 (HTTP 200). Companies migrate between vendors and slugs go dead;
+# 2026-12-21 (HTTP 200 + jobs > 0). Companies migrate between vendors and slugs go dead;
 # a dead slug is not fatal — fetch_board prints the HTTP status and returns [],
 # so watch the per-board counts: a board reporting 0 every day needs fixing.
 #   https://boards-api.greenhouse.io/v1/boards/<slug>/jobs?content=true
@@ -40,41 +40,19 @@ companies:
   - {ats: greenhouse, slug: gitlab,     name: GitLab}
   - {ats: greenhouse, slug: mongodb,    name: MongoDB}
   - {ats: greenhouse, slug: elastic,    name: Elastic}
-  - {ats: lever,      slug: voleon,     name: Voleon}
 
-  # --- Ashby boards ---
-  - {ats: ashby,      slug: openai,     name: OpenAI}
-  - {ats: ashby,      slug: ramp,       name: Ramp}
-  - {ats: ashby,      slug: linear,     name: Linear}
-  - {ats: ashby,      slug: vanta,      name: Vanta}
-  - {ats: ashby,      slug: replit,     name: Replit}
-  - {ats: ashby,      slug: mercor,     name: Mercor}
+  # --- Ashby boards (removed 2026-12-21: openai, ramp, linear, vanta, replit,
+  # mercor, perplexity, supabase, attio all probed HTTP 200 but 0 jobs —
+  # either they require auth or no longer expose public postings) ---
 
-  # --- added 2026-12-14: live-probed (HTTP 200, DevOps-family titles present) ---
-  - {ats: greenhouse, slug: okta,       name: Okta}
-  - {ats: greenhouse, slug: twilio,     name: Twilio}
-  - {ats: ashby,      slug: perplexity, name: Perplexity}
-
-  # --- added 2026-12-15: live-probed the same day (HTTP 200 + DevOps-family
-  # titles counted). Two-phase fetch keeps these cheap: the light list is
-  # filtered before any JD body is downloaded, so a 718-job board only
-  # costs detail calls for the handful of survivors. ---
-  - {ats: ashby,      slug: supabase,   name: Supabase}    # 9 platform-engineer titles; remote-friendly
-  - {ats: ashby,      slug: attio,      name: Attio}       # Senior Platform Engineer roles
-  - {ats: greenhouse, slug: anthropic,  name: Anthropic}   # 10 devops-family hits (mostly US-located; gate handles)
-  - {ats: greenhouse, slug: discord,    name: Discord}     # small board (27 jobs), QA/DevOps title present
-
-  # --- added 2026-12-20: UNVERIFIED slugs (not probed live). Run the HTTP-200
-  # probe first; delete any that report 0 jobs or a non-200 status. Chosen for
-  # AWS/Kubernetes/SRE-heavy infra teams with India offices. ---
-  - {ats: greenhouse, slug: postman,    name: Postman}
+  # --- added 2026-12-20: live-probed 2026-12-21. Dead slugs removed (HTTP 404):
+  # postman, hashicorp, cohesity. Surviving: rubrik, newrelic, pagerduty,
+  # sumologic, netskope (all HTTP 200 + jobs > 0). ---
   - {ats: greenhouse, slug: rubrik,     name: Rubrik}
-  - {ats: greenhouse, slug: hashicorp,  name: HashiCorp}
   - {ats: greenhouse, slug: newrelic,   name: New Relic}
   - {ats: greenhouse, slug: pagerduty,  name: PagerDuty}
   - {ats: greenhouse, slug: sumologic,  name: Sumo Logic}
   - {ats: greenhouse, slug: netskope,   name: Netskope}
-  - {ats: greenhouse, slug: cohesity,   name: Cohesity}
 
   # NOTE: BFSI / enterprise employers (TCS, Infosys, banks, insurers) mostly use
   # Workday/SuccessFactors, which these four ATS APIs don't cover. Those come
@@ -84,20 +62,6 @@ companies:
   - {ats: smartrecruiters, slug: freshworks, name: Freshworks}
   - {ats: smartrecruiters, slug: swiggy,     name: Swiggy}
 
-  # --- added 2026-12-21: UNVERIFIED slugs (not probed live).
-  # Run the HTTP-200 probe first; delete any that report 0 jobs or a
-  # non-200 status. Chosen for AWS/Kubernetes/SRE-heavy infra teams with
-  # India offices and heavy DevOps hiring. ---
-  - {ats: greenhouse, slug: razorpay,    name: Razorpay}      # India fintech, heavy SRE/DevOps
-  - {ats: lever,      slug: phonepe,     name: PhonePe}       # India payments, large infra team
-  - {ats: greenhouse, slug: zerodha,     name: Zerodha}       # India brokerage, DevOps/SRE
-  - {ats: greenhouse, slug: dream11,     name: Dream11}       # India gaming, SRE/Platform
-  - {ats: greenhouse, slug: flipkart,    name: Flipkart}      # India ecommerce, large infra
-  - {ats: greenhouse, slug: zomato,      name: Zomato}        # India food delivery, SRE
-  - {ats: lever,      slug: urbancompany, name: Urban Company} # India services, Platform/SRE
-  - {ats: lever,      slug: browserstack, name: BrowserStack}  # India dev-infra, SRE/Platform
-  - {ats: lever,      slug: chargebee,   name: Chargebee}     # India SaaS, DevOps
-  - {ats: greenhouse, slug: atlassian,   name: Atlassian}     # global, India SRE hubs
-  - {ats: greenhouse, slug: intuit,      name: Intuit}        # global, India DevOps
-  - {ats: greenhouse, slug: paypal,      name: PayPal}        # global, India SRE
-  - {ats: lever,      slug: uber,        name: Uber}          # global, India infra
+  # --- removed 2026-12-21: all 13 candidate slugs probed dead (HTTP 404) —
+  # razorpay, phonepe, zerodha, dream11, flipkart, zomato, urbancompany,
+  # browserstack, chargebee, atlassian, intuit, paypal, uber. ---
