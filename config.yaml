@@ -92,8 +92,8 @@ filters:
   # then penalises roles that do not hire in India.
   allow_remote: true
 
-  # Standing rule: ONLY the last 7 days, on every run.
-  max_age_days: 7
+  # Standing rule: ONLY the last 2 days, on every run.
+  max_age_days: 2
 
   # AWS-first: drop GCP-primary roles (GCP named, AWS never mentioned).
   # Keep true. This gate needs the FULL JD, so it must run before any
@@ -108,7 +108,7 @@ screen_jd_chars: 1500     # 800 -> 1500: 800 chars often cut off before the stac
                           # (AWS/EKS/Terraform/GCP mentions), hurting scoring accuracy
 draft_jd_chars: 6000
 score_threshold: 6.0      # raise to 6.5-7 if the digest is noisy; lower if it is empty
-max_per_digest: 8         # 5 -> 8: with a 7-day window and ~6.0 cutoff, 5 slots drops good roles
+max_per_digest: 8         # 5 -> 8: with a 2-day window and ~6.0 cutoff, 5 slots drops good roles
 
 # --- fetch parallelization -------------------------------------------------
 max_workers: 12
@@ -136,8 +136,7 @@ boards:
   glassdoor: {signed_in: true}
 
 limits:
-  max_listings: 120
-  max_age_days: 7
+  max_age_days: 2
 
 browser:
   auto_include_latest: false

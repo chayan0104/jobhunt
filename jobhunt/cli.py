@@ -194,14 +194,14 @@ def cmd_run(args) -> int:
     jobs = kept
     print(f"  candidates this run: {len(jobs)} (fresh search, no seen filter)")
     candidates = len(jobs)
-    cap = args.limit or int((cfg.get("limits") or {}).get("max_listings") or 0)
+    cap = args.limit or 0
     if cap and len(jobs) > cap:
         # Spend the LLM budget on the best deterministic fits, not on
         # whichever board happens to come first in companies.yaml.
         jobs = rank_jobs(jobs, profile)
         print("  ranked by deterministic profile fit before the cap")
         jobs = jobs[:cap]
-        print(f"  capped at {cap} listings (config limits.max_listings / --limit)")
+        print(f"  capped at {cap} listings (--limit)")
 
     if not jobs:
         subject, doc = digest_mod.build([], scanned, 0, store.stats())

@@ -1,6 +1,6 @@
 ---
 description: Run the complete automatic job-search pipeline (ATS + browser boards + email)
-argument-hint: [--no-send | --mock | --limit N]
+argument-hint: [--no-send | --mock]
 allowed-tools: Read(*), Bash(*)
 ---
 

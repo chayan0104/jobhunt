@@ -6,17 +6,17 @@ One ego(lite) Space per source. Per-source minimum from preferences.md: at least
 
 | Family | Title | Location | Search |
 |---|---|---|---|
-| devops | DevOps Engineer | India | [open](https://www.linkedin.com/jobs/search/?keywords=DevOps%20Engineer&location=India&f_TPR=r1209600) |
-| devops | AWS DevOps Engineer | India | [open](https://www.linkedin.com/jobs/search/?keywords=AWS%20DevOps%20Engineer&location=India&f_TPR=r1209600) |
-| devops | Release Engineer | India | [open](https://www.linkedin.com/jobs/search/?keywords=Release%20Engineer&location=India&f_TPR=r1209600) |
-| devops | CI/CD Engineer | India | [open](https://www.linkedin.com/jobs/search/?keywords=CI%2FCD%20Engineer&location=India&f_TPR=r1209600) |
-| devsecops | DevSecOps Engineer | India | [open](https://www.linkedin.com/jobs/search/?keywords=DevSecOps%20Engineer&location=India&f_TPR=r1209600) |
-| sre-platform | Site Reliability Engineer | India | [open](https://www.linkedin.com/jobs/search/?keywords=Site%20Reliability%20Engineer&location=India&f_TPR=r1209600) |
-| sre-platform | Platform Engineer | India | [open](https://www.linkedin.com/jobs/search/?keywords=Platform%20Engineer&location=India&f_TPR=r1209600) |
-| sre-platform | Platform Engineer (AWS) | India | [open](https://www.linkedin.com/jobs/search/?keywords=Platform%20Engineer%20%28AWS%29&location=India&f_TPR=r1209600) |
-| cloud-infra | Cloud Infrastructure Engineer | India | [open](https://www.linkedin.com/jobs/search/?keywords=Cloud%20Infrastructure%20Engineer&location=India&f_TPR=r1209600) |
-| cloud-infra | Cloud Operations Engineer | India | [open](https://www.linkedin.com/jobs/search/?keywords=Cloud%20Operations%20Engineer&location=India&f_TPR=r1209600) |
-| cloud-infra | Infrastructure Engineer (AWS) | India | [open](https://www.linkedin.com/jobs/search/?keywords=Infrastructure%20Engineer%20%28AWS%29&location=India&f_TPR=r1209600) |
+| devops | DevOps Engineer | India | [open](https://www.linkedin.com/jobs/search/?keywords=DevOps%20Engineer&location=India&f_TPR=r172800) |
+| devops | AWS DevOps Engineer | India | [open](https://www.linkedin.com/jobs/search/?keywords=AWS%20DevOps%20Engineer&location=India&f_TPR=r172800) |
+| devops | Release Engineer | India | [open](https://www.linkedin.com/jobs/search/?keywords=Release%20Engineer&location=India&f_TPR=r172800) |
+| devops | CI/CD Engineer | India | [open](https://www.linkedin.com/jobs/search/?keywords=CI%2FCD%20Engineer&location=India&f_TPR=r172800) |
+| devsecops | DevSecOps Engineer | India | [open](https://www.linkedin.com/jobs/search/?keywords=DevSecOps%20Engineer&location=India&f_TPR=r172800) |
+| sre-platform | Site Reliability Engineer | India | [open](https://www.linkedin.com/jobs/search/?keywords=Site%20Reliability%20Engineer&location=India&f_TPR=r172800) |
+| sre-platform | Platform Engineer | India | [open](https://www.linkedin.com/jobs/search/?keywords=Platform%20Engineer&location=India&f_TPR=r172800) |
+| sre-platform | Platform Engineer (AWS) | India | [open](https://www.linkedin.com/jobs/search/?keywords=Platform%20Engineer%20%28AWS%29&location=India&f_TPR=r172800) |
+| cloud-infra | Cloud Infrastructure Engineer | India | [open](https://www.linkedin.com/jobs/search/?keywords=Cloud%20Infrastructure%20Engineer&location=India&f_TPR=r172800) |
+| cloud-infra | Cloud Operations Engineer | India | [open](https://www.linkedin.com/jobs/search/?keywords=Cloud%20Operations%20Engineer&location=India&f_TPR=r172800) |
+| cloud-infra | Infrastructure Engineer (AWS) | India | [open](https://www.linkedin.com/jobs/search/?keywords=Infrastructure%20Engineer%20%28AWS%29&location=India&f_TPR=r172800) |
 
 ## Space E — Naukri
 
