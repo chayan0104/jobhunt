@@ -29,6 +29,7 @@ env/
 PWP_jobhunt-main/
 
 # editors / os
+.github/
 .vscode/
 .idea/
 .DS_Store

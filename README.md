@@ -62,20 +62,23 @@ This uses bundled fixtures and does not contact job boards or send email.
 
 ### 4. Run the complete workflow
 
-The recommended workflow uses Claude Code's `/jobhunt` command:
+The recommended workflow uses Claude's project `/jobhunt` command.
+Use it in Claude CLI:
 
 ```powershell
 claude -p "/jobhunt"
 ```
 
-Or open Claude Code and enter:
+Or open the project in the Claude app and enter:
 
 ```text
 /jobhunt
 ```
 
 The browser stage searches signed-in boards with ego(lite), writes a research
-CSV, and then the pipeline merges it with configured ATS listings.
+CSV, and then the pipeline merges it with configured ATS listings. Claude CLI
+and Claude app both use the project instructions in `CLAUDE.md` and the
+integration files under `.claude/`.
 
 Useful `/jobhunt` arguments:
 

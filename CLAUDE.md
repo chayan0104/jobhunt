@@ -1,4 +1,4 @@
-# Job Hunt — Claude Code project context
+# Job Hunt — Claude project context
 
 ## What this is
 A personal, keyless job-search agent pipeline:
@@ -38,7 +38,7 @@ D:\AI\job-agent\
 ├── pyproject.toml      # Project metadata + pytest config (testpaths = tests)
 ├── requirements.txt
 ├── README.md           # User-facing run instructions
-└── .claude/            # Claude Code integration
+└── .claude/            # Claude CLI/app integration
     ├── commands/jobhunt.md        # /jobhunt slash command
     ├── commands/delete_earlier_jobs.md
     └── skills/jobhunt-research/SKILL.md  # browser research stage
@@ -55,7 +55,7 @@ D:\AI\job-agent\
 - `python -m jobhunt followup --days 7`   — nudge list for quiet applications
 - `python -m jobhunt stats`        — tracker summary
 - `python -m jobhunt failure --note "..."`  — email a FAILED notice
-- `/jobhunt`  — Claude Code slash command (runs research skill + keyword pipeline)
+- `/jobhunt` — Claude project command (runs research skill + keyword pipeline)
 
 ## Pipeline stages (cli.py cmd_run)
 1. **fetch** — ATS boards (Greenhouse/Lever/Ashby/SmartRecruiters) + optional browser CSV merge
@@ -83,8 +83,9 @@ D:\AI\job-agent\
 - `drafts/<run-id>/` — drafted application kits
 - `seen.json` — dedupe index + application tracker (only explicitly applied jobs)
 
-## Claude Code integration notes
-- The `/jobhunt` slash command lives at `.claude\commands\jobhunt.md`
+## Claude integration notes
+
+- The `/jobhunt` command lives at `.claude\commands\jobhunt.md`
 - Browser research uses the `jobhunt-research` skill at `.claude\skills\jobhunt-research\`
 - All paths under `D:\AI\job-agent\` should be referenced as **absolute paths** in commands
-- The global `CLAUDE.md` at `C:\Users\mecha\.claude\CLAUDE.md` governs context compaction
+- The project-level `CLAUDE.md` is the source of truth for Claude CLI and Claude app project behavior
