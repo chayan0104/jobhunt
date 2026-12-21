@@ -13,8 +13,10 @@ One ego(lite) Space per source. Per-source minimum from preferences.md: at least
 | devsecops | DevSecOps Engineer | India | [open](https://www.linkedin.com/jobs/search/?keywords=DevSecOps%20Engineer&location=India&f_TPR=r1209600) |
 | sre-platform | Site Reliability Engineer | India | [open](https://www.linkedin.com/jobs/search/?keywords=Site%20Reliability%20Engineer&location=India&f_TPR=r1209600) |
 | sre-platform | Platform Engineer | India | [open](https://www.linkedin.com/jobs/search/?keywords=Platform%20Engineer&location=India&f_TPR=r1209600) |
+| sre-platform | Platform Engineer (AWS) | India | [open](https://www.linkedin.com/jobs/search/?keywords=Platform%20Engineer%20%28AWS%29&location=India&f_TPR=r1209600) |
 | cloud-infra | Cloud Infrastructure Engineer | India | [open](https://www.linkedin.com/jobs/search/?keywords=Cloud%20Infrastructure%20Engineer&location=India&f_TPR=r1209600) |
 | cloud-infra | Cloud Operations Engineer | India | [open](https://www.linkedin.com/jobs/search/?keywords=Cloud%20Operations%20Engineer&location=India&f_TPR=r1209600) |
+| cloud-infra | Infrastructure Engineer (AWS) | India | [open](https://www.linkedin.com/jobs/search/?keywords=Infrastructure%20Engineer%20%28AWS%29&location=India&f_TPR=r1209600) |
 
 ## Space E — Naukri
 
@@ -27,8 +29,10 @@ One ego(lite) Space per source. Per-source minimum from preferences.md: at least
 | devsecops | DevSecOps Engineer | India | [open](https://www.naukri.com/devsecops-engineer-jobs?experience=4) |
 | sre-platform | Site Reliability Engineer | India | [open](https://www.naukri.com/site-reliability-engineer-jobs?experience=4) |
 | sre-platform | Platform Engineer | India | [open](https://www.naukri.com/platform-engineer-jobs?experience=4) |
+| sre-platform | Platform Engineer (AWS) | India | [open](https://www.naukri.com/platform-engineer-aws-jobs?experience=4) |
 | cloud-infra | Cloud Infrastructure Engineer | India | [open](https://www.naukri.com/cloud-infrastructure-engineer-jobs?experience=4) |
 | cloud-infra | Cloud Operations Engineer | India | [open](https://www.naukri.com/cloud-operations-engineer-jobs?experience=4) |
+| cloud-infra | Infrastructure Engineer (AWS) | India | [open](https://www.naukri.com/infrastructure-engineer-aws-jobs?experience=4) |
 
 ## Space B — Foundit
 
@@ -41,8 +45,10 @@ One ego(lite) Space per source. Per-source minimum from preferences.md: at least
 | devsecops | DevSecOps Engineer | India | [open](https://www.foundit.in/srp/results?query=DevSecOps+Engineer&experienceRanges=4~8) |
 | sre-platform | Site Reliability Engineer | India | [open](https://www.foundit.in/srp/results?query=Site+Reliability+Engineer&experienceRanges=4~8) |
 | sre-platform | Platform Engineer | India | [open](https://www.foundit.in/srp/results?query=Platform+Engineer&experienceRanges=4~8) |
+| sre-platform | Platform Engineer (AWS) | India | [open](https://www.foundit.in/srp/results?query=Platform+Engineer+%28AWS%29&experienceRanges=4~8) |
 | cloud-infra | Cloud Infrastructure Engineer | India | [open](https://www.foundit.in/srp/results?query=Cloud+Infrastructure+Engineer&experienceRanges=4~8) |
 | cloud-infra | Cloud Operations Engineer | India | [open](https://www.foundit.in/srp/results?query=Cloud+Operations+Engineer&experienceRanges=4~8) |
+| cloud-infra | Infrastructure Engineer (AWS) | India | [open](https://www.foundit.in/srp/results?query=Infrastructure+Engineer+%28AWS%29&experienceRanges=4~8) |
 
 ## Space C — Shine
 
@@ -55,8 +61,10 @@ One ego(lite) Space per source. Per-source minimum from preferences.md: at least
 | devsecops | DevSecOps Engineer | India | [open](https://www.shine.com/job-search/devsecops-engineer-jobs) |
 | sre-platform | Site Reliability Engineer | India | [open](https://www.shine.com/job-search/site-reliability-engineer-jobs) |
 | sre-platform | Platform Engineer | India | [open](https://www.shine.com/job-search/platform-engineer-jobs) |
+| sre-platform | Platform Engineer (AWS) | India | [open](https://www.shine.com/job-search/platform-engineer-aws-jobs) |
 | cloud-infra | Cloud Infrastructure Engineer | India | [open](https://www.shine.com/job-search/cloud-infrastructure-engineer-jobs) |
 | cloud-infra | Cloud Operations Engineer | India | [open](https://www.shine.com/job-search/cloud-operations-engineer-jobs) |
+| cloud-infra | Infrastructure Engineer (AWS) | India | [open](https://www.shine.com/job-search/infrastructure-engineer-aws-jobs) |
 
 ## Space D — Instahyre
 
@@ -70,8 +78,10 @@ One ego(lite) Space per source. Per-source minimum from preferences.md: at least
 | devsecops | DevSecOps Engineer | India | [open](https://www.instahyre.com/search-jobs/) |
 | sre-platform | Site Reliability Engineer | India | [open](https://www.instahyre.com/search-jobs/) |
 | sre-platform | Platform Engineer | India | [open](https://www.instahyre.com/search-jobs/) |
+| sre-platform | Platform Engineer (AWS) | India | [open](https://www.instahyre.com/search-jobs/) |
 | cloud-infra | Cloud Infrastructure Engineer | India | [open](https://www.instahyre.com/search-jobs/) |
 | cloud-infra | Cloud Operations Engineer | India | [open](https://www.instahyre.com/search-jobs/) |
+| cloud-infra | Infrastructure Engineer (AWS) | India | [open](https://www.instahyre.com/search-jobs/) |
 
 ## Space G — Indeed
 
@@ -84,8 +94,10 @@ One ego(lite) Space per source. Per-source minimum from preferences.md: at least
 | devsecops | DevSecOps Engineer | India | [open](https://in.indeed.com/jobs?q=DevSecOps%20Engineer&l=India&fromage=7) |
 | sre-platform | Site Reliability Engineer | India | [open](https://in.indeed.com/jobs?q=Site%20Reliability%20Engineer&l=India&fromage=7) |
 | sre-platform | Platform Engineer | India | [open](https://in.indeed.com/jobs?q=Platform%20Engineer&l=India&fromage=7) |
+| sre-platform | Platform Engineer (AWS) | India | [open](https://in.indeed.com/jobs?q=Platform%20Engineer%20%28AWS%29&l=India&fromage=7) |
 | cloud-infra | Cloud Infrastructure Engineer | India | [open](https://in.indeed.com/jobs?q=Cloud%20Infrastructure%20Engineer&l=India&fromage=7) |
 | cloud-infra | Cloud Operations Engineer | India | [open](https://in.indeed.com/jobs?q=Cloud%20Operations%20Engineer&l=India&fromage=7) |
+| cloud-infra | Infrastructure Engineer (AWS) | India | [open](https://in.indeed.com/jobs?q=Infrastructure%20Engineer%20%28AWS%29&l=India&fromage=7) |
 
 ## Space F — Cutshort
 
@@ -98,8 +110,10 @@ One ego(lite) Space per source. Per-source minimum from preferences.md: at least
 | devsecops | DevSecOps Engineer | India | [open](https://cutshort.io/jobs) |
 | sre-platform | Site Reliability Engineer | India | [open](https://cutshort.io/jobs) |
 | sre-platform | Platform Engineer | India | [open](https://cutshort.io/jobs) |
+| sre-platform | Platform Engineer (AWS) | India | [open](https://cutshort.io/jobs) |
 | cloud-infra | Cloud Infrastructure Engineer | India | [open](https://cutshort.io/jobs) |
 | cloud-infra | Cloud Operations Engineer | India | [open](https://cutshort.io/jobs) |
+| cloud-infra | Infrastructure Engineer (AWS) | India | [open](https://cutshort.io/jobs) |
 
 ## Space F — Wellfound
 
@@ -112,8 +126,10 @@ One ego(lite) Space per source. Per-source minimum from preferences.md: at least
 | devsecops | DevSecOps Engineer | India | [open](https://wellfound.com/jobs?query=DevSecOps+Engineer) |
 | sre-platform | Site Reliability Engineer | India | [open](https://wellfound.com/jobs?query=Site+Reliability+Engineer) |
 | sre-platform | Platform Engineer | India | [open](https://wellfound.com/jobs?query=Platform+Engineer) |
+| sre-platform | Platform Engineer (AWS) | India | [open](https://wellfound.com/jobs?query=Platform+Engineer+%28AWS%29) |
 | cloud-infra | Cloud Infrastructure Engineer | India | [open](https://wellfound.com/jobs?query=Cloud+Infrastructure+Engineer) |
 | cloud-infra | Cloud Operations Engineer | India | [open](https://wellfound.com/jobs?query=Cloud+Operations+Engineer) |
+| cloud-infra | Infrastructure Engineer (AWS) | India | [open](https://wellfound.com/jobs?query=Infrastructure+Engineer+%28AWS%29) |
 
 ## Space F — Hirist
 
@@ -126,8 +142,10 @@ One ego(lite) Space per source. Per-source minimum from preferences.md: at least
 | devsecops | DevSecOps Engineer | India | [open](https://www.hirist.tech/search/DevSecOps+Engineer) |
 | sre-platform | Site Reliability Engineer | India | [open](https://www.hirist.tech/search/Site+Reliability+Engineer) |
 | sre-platform | Platform Engineer | India | [open](https://www.hirist.tech/search/Platform+Engineer) |
+| sre-platform | Platform Engineer (AWS) | India | [open](https://www.hirist.tech/search/Platform+Engineer+%28AWS%29) |
 | cloud-infra | Cloud Infrastructure Engineer | India | [open](https://www.hirist.tech/search/Cloud+Infrastructure+Engineer) |
 | cloud-infra | Cloud Operations Engineer | India | [open](https://www.hirist.tech/search/Cloud+Operations+Engineer) |
+| cloud-infra | Infrastructure Engineer (AWS) | India | [open](https://www.hirist.tech/search/Infrastructure+Engineer+%28AWS%29) |
 
 ## Space F — Glassdoor India
 
@@ -140,5 +158,7 @@ One ego(lite) Space per source. Per-source minimum from preferences.md: at least
 | devsecops | DevSecOps Engineer | India | [open](https://www.glassdoor.co.in/Job/jobs.htm?sc.keyword=DevSecOps+Engineer) |
 | sre-platform | Site Reliability Engineer | India | [open](https://www.glassdoor.co.in/Job/jobs.htm?sc.keyword=Site+Reliability+Engineer) |
 | sre-platform | Platform Engineer | India | [open](https://www.glassdoor.co.in/Job/jobs.htm?sc.keyword=Platform+Engineer) |
+| sre-platform | Platform Engineer (AWS) | India | [open](https://www.glassdoor.co.in/Job/jobs.htm?sc.keyword=Platform+Engineer+%28AWS%29) |
 | cloud-infra | Cloud Infrastructure Engineer | India | [open](https://www.glassdoor.co.in/Job/jobs.htm?sc.keyword=Cloud+Infrastructure+Engineer) |
 | cloud-infra | Cloud Operations Engineer | India | [open](https://www.glassdoor.co.in/Job/jobs.htm?sc.keyword=Cloud+Operations+Engineer) |
+| cloud-infra | Infrastructure Engineer (AWS) | India | [open](https://www.glassdoor.co.in/Job/jobs.htm?sc.keyword=Infrastructure+Engineer+%28AWS%29) |

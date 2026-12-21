@@ -26,8 +26,10 @@ TITLE_FAMILIES: dict[str, list[str]] = {
     "devops": ["DevOps Engineer", "AWS DevOps Engineer", "Release Engineer",
                "CI/CD Engineer"],
     "devsecops": ["DevSecOps Engineer"],
-    "sre-platform": ["Site Reliability Engineer", "Platform Engineer"],
-    "cloud-infra": ["Cloud Infrastructure Engineer", "Cloud Operations Engineer"],
+    "sre-platform": ["Site Reliability Engineer", "Platform Engineer",
+                     "Platform Engineer (AWS)"],
+    "cloud-infra": ["Cloud Infrastructure Engineer", "Cloud Operations Engineer",
+                    "Infrastructure Engineer (AWS)"],
 }
 
 ALL_TITLES = [t for titles in TITLE_FAMILIES.values() for t in titles]

@@ -2,7 +2,7 @@
 
 ## What I am looking for
 
-- Target roles: DevOps Engineer, DevSecOps Engineer, AWS DevOps Engineer, Cloud Infrastructure Engineer, Site Reliability Engineer (SRE), Platform Engineer, Release Engineer
+- Target roles: DevOps Engineer, DevSecOps Engineer, AWS DevOps Engineer, Cloud Infrastructure Engineer, Site Reliability Engineer (SRE), Platform Engineer, Platform Engineer (AWS), Infrastructure Engineer (AWS), Release Engineer
 - Seniority: Mid-level (5+ years experience); individual contributor (no people-management requirement)
 - Experience filter on job boards: 4 to 8 years
 - Acceptable job locations: Remote (India), Kolkata, Bengaluru, Hyderabad, Pune, Chennai, Mumbai, NCR (Gurugram, Noida, Delhi)
