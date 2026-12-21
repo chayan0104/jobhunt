@@ -83,3 +83,21 @@ companies:
   # --- SmartRecruiters ---
   - {ats: smartrecruiters, slug: freshworks, name: Freshworks}
   - {ats: smartrecruiters, slug: swiggy,     name: Swiggy}
+
+  # --- added 2026-12-21: UNVERIFIED slugs (not probed live).
+  # Run the HTTP-200 probe first; delete any that report 0 jobs or a
+  # non-200 status. Chosen for AWS/Kubernetes/SRE-heavy infra teams with
+  # India offices and heavy DevOps hiring. ---
+  - {ats: greenhouse, slug: razorpay,    name: Razorpay}      # India fintech, heavy SRE/DevOps
+  - {ats: lever,      slug: phonepe,     name: PhonePe}       # India payments, large infra team
+  - {ats: greenhouse, slug: zerodha,     name: Zerodha}       # India brokerage, DevOps/SRE
+  - {ats: greenhouse, slug: dream11,     name: Dream11}       # India gaming, SRE/Platform
+  - {ats: greenhouse, slug: flipkart,    name: Flipkart}      # India ecommerce, large infra
+  - {ats: greenhouse, slug: zomato,      name: Zomato}        # India food delivery, SRE
+  - {ats: lever,      slug: urbancompany, name: Urban Company} # India services, Platform/SRE
+  - {ats: lever,      slug: browserstack, name: BrowserStack}  # India dev-infra, SRE/Platform
+  - {ats: lever,      slug: chargebee,   name: Chargebee}     # India SaaS, DevOps
+  - {ats: greenhouse, slug: atlassian,   name: Atlassian}     # global, India SRE hubs
+  - {ats: greenhouse, slug: intuit,      name: Intuit}        # global, India DevOps
+  - {ats: greenhouse, slug: paypal,      name: PayPal}        # global, India SRE
+  - {ats: lever,      slug: uber,        name: Uber}          # global, India infra

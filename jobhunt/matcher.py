@@ -30,13 +30,13 @@ from .fetch import Job
 # substring match misses all of them.
 SKILL_GROUPS: list[tuple[str, str, list[str], float]] = [
     ("AWS", r"\baws\b|amazon web services|\beks\b|\bec2\b|\bs3\b|\biam\b|\bvpc\b",
-     ["aws"], 3.0),
+     ["aws"], 3.5),
     ("Kubernetes", r"kubernetes|\bk8s\b|\beks\b|\bake\b|\bgke\b",
-     ["kubernetes", "eks"], 3.0),
+     ["kubernetes", "eks"], 3.5),
     ("CI/CD", r"ci/cd|ci-cd|cicd|continuous integration|continuous delivery|continuous deployment",
      ["ci/cd", "ci-cd", "cicd"], 3.0),
     ("Terraform/IaC", r"terraform|\biac\b|infrastructure as code|pulumi|cloudformation",
-     ["terraform", "infrastructure as code", "iac"], 2.0),
+     ["terraform", "infrastructure as code", "iac"], 2.5),
     ("Docker", r"docker|containeri[sz]ation|\becr\b",
      ["docker"], 2.0),
     ("Jenkins", r"jenkins",

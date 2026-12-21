@@ -24,19 +24,23 @@ from dataclasses import dataclass, field
 # search per family before extra time is spent anywhere.
 TITLE_FAMILIES: dict[str, list[str]] = {
     "devops": ["DevOps Engineer", "AWS DevOps Engineer", "Release Engineer",
-               "CI/CD Engineer"],
+               "CI/CD Engineer", "Kubernetes Engineer", "EKS Engineer"],
     "devsecops": ["DevSecOps Engineer"],
     "sre-platform": ["Site Reliability Engineer", "Platform Engineer",
-                     "Platform Engineer (AWS)"],
+                     "Platform Engineer (AWS)", "SRE Engineer"],
     "cloud-infra": ["Cloud Infrastructure Engineer", "Cloud Operations Engineer",
-                    "Infrastructure Engineer (AWS)"],
+                    "Infrastructure Engineer (AWS)", "Infrastructure Engineer"],
 }
 
 ALL_TITLES = [t for titles in TITLE_FAMILIES.values() for t in titles]
 
 # Cities from preferences.md (Remote-India is the default breadth search).
+# Tier-2 hubs added to catch on-site DevOps roles and "Remote, India" roles
+# that name a hiring city. Keep the list tight enough that per-city searches
+# stay useful instead of diluting each board's budget.
 TARGET_CITIES = ["Kolkata", "Bengaluru", "Hyderabad", "Pune", "Chennai",
-                 "Mumbai", "Gurugram"]
+                 "Mumbai", "Gurugram", "Ahmedabad", "Kochi", "Indore",
+                 "Jaipur", "Lucknow", "Chandigarh", "Nagpur"]
 
 # Board defaults mirror preferences.md "Job boards". config.yaml `boards:`
 # overrides signed_in / try_once per board; anything not signed in (and not
@@ -89,7 +93,7 @@ def search_url(board: str, title: str, location: str = "India",
                 f"&location={_enc(location)}&f_TPR=r172800")  # past 2 days
     if board == "indeed":
         return (f"https://in.indeed.com/jobs?q={_enc(title)}"
-                f"&l={_enc(location)}&fromage=7")
+                f"&l={_enc(location)}&fromage=2")  # past 2 days, matching pipeline
     if board == "foundit":
         return (f"https://www.foundit.in/srp/results?query={_q(title)}"
                 f"&experienceRanges={lo}~{hi}")

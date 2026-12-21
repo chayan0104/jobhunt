@@ -28,6 +28,10 @@ filters:
     - '\b(kubernetes|k8s|eks)\b'
     - '\baws\b.*\bengineer\b'
     - '\bengineer\b.*\baws\b'
+    - '\bkubernetes engineer\b'
+    - '\beks\b'
+    - '\beks engineer\b'
+    - '\bk8s\b'
     # Removed: '\bsystems engineer\b' — mostly generic IT/app "Systems Engineer"
     # roles (volume noise); the specific families above already catch real ones.
 
@@ -87,6 +91,31 @@ filters:
     - new delhi
     - ncr
     - india
+    # Tier-2 / emerging India tech hubs (catch "Remote, India" roles that name a
+    # hiring city, and on-site roles in secondary cities).
+    - ahmedabad
+    - coimbatore
+    - kochi
+    - kochin
+    - ernakulam
+    - mysore
+    - mysuru
+    - vizag
+    - visakhapatnam
+    - vijayawada
+    - thiruvananthapuram
+    - trivandrum
+    - indore
+    - bhopal
+    - jaipur
+    - lucknow
+    - chandigarh
+    - dehradun
+    - nagpur
+    - sureshwar
+    - remote india
+    - remote-india
+    - remote-indian
 
   # If true, anything reading as remote passes the location gate; the matcher
   # then penalises roles that do not hire in India.
