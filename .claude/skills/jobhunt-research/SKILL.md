@@ -12,8 +12,22 @@ messages, create accounts, spend money, or change account settings.
 
 Execute this workflow immediately. A skill is instructions, not a background
 process. Do not announce that the skill is launching, do not wait for a separate
-process, and do not poll for status. Load `ego-browser` and perform the browser
-actions in the current turn.
+process, and do not poll for status.
+
+## Browser guide (Claude CLI and Claude app)
+
+Run this command through Bash:
+
+```text
+ego-browser skill
+```
+
+Read the command output directly and follow its guide. Do not use a file reader
+on `C:\Users\mecha\.claude\skills\ego-browser`; that path is a directory, not a
+file. If `ego-browser` is not found, read
+`C:\Users\mecha\.claude\skills\ego-browser\SKILL.md` and follow it.
+
+Perform the browser actions in the current turn.
 
 ## 1. Generate the compact search plan
 
@@ -25,9 +39,9 @@ Read `cv.md`, `preferences.md`, and `search-links.md`. Do not edit them.
 
 ## 2. Search with ego(lite)
 
-Load the `ego-browser` skill and follow it. Use the existing ego(lite) session
-and one Space per source. Do not take over everyday tabs. Perform the searches
-and capture results now; do not wait for another agent or process.
+Use the ego-browser guide from the previous section. Use the existing ego(lite)
+session and one Space per source. Do not take over everyday tabs. Perform the
+searches and capture results now; do not wait for another agent or process.
 
 Sources, from `preferences.md`:
 

@@ -1,18 +1,24 @@
 ---
 description: Run the complete automatic job-search pipeline (ATS + browser boards + email)
 argument-hint: [--no-send | --mock | --limit N]
-allowed-tools: Skill(jobhunt-research), Skill(ego-browser), Bash(*)
+allowed-tools: Read, Bash(*)
 ---
 
 Run the complete jobhunt workflow in one command.
 
 If `$ARGUMENTS` contains `--mock`, skip browser research and run the offline
-pipeline. Otherwise invoke the `jobhunt-research` skill now. It searches the
-configured browser boards and writes the latest research CSV.
+pipeline. Otherwise load the project skill at
+`D:\AI\job-agent\.claude\skills\jobhunt-research\SKILL.md` and follow it.
+It searches the configured browser boards and writes the latest research CSV.
 
 The skill is instructions, not a background process. Do not say it is launching,
-do not wait for it, and do not poll for a result. Load `ego-browser`, execute
-the browser research instructions immediately, and continue in the same turn.
+do not wait for it, and do not poll for a result. Execute the browser research
+instructions immediately and continue in the same turn.
+
+For browser automation, run `ego-browser skill` through Bash and follow its
+printed guide. Do not try to read `C:\Users\mecha\.claude\skills\ego-browser`
+as a file; it is a skill directory. If the executable is unavailable, read
+`C:\Users\mecha\.claude\skills\ego-browser\SKILL.md` and follow it.
 
 If a board is blocked by login, verification, or CAPTCHA, skip that board and
 continue. Never enter credentials or solve verification.
