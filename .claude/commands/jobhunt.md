@@ -20,8 +20,9 @@ printed guide. Never read `C:\Users\mecha\.claude\skills\ego-browser` as a
 file; it is a directory. If the executable is unavailable, read the file
 `C:\Users\mecha\.claude\skills\ego-browser\SKILL.md` and follow it.
 
-If a board is blocked by login, verification, or CAPTCHA, skip that board and
-continue. Never enter credentials or solve verification.
+Run the configured boards in parallel in batches of five Pages. If a board is
+blocked by login, verification, or CAPTCHA, skip that board and continue.
+Never enter credentials or solve verification.
 
 Then run:
 

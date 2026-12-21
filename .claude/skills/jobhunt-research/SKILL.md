@@ -39,9 +39,20 @@ Read `cv.md`, `preferences.md`, and `search-links.md`. Do not edit them.
 
 ## 2. Search with ego(lite)
 
-Use the ego-browser guide from the previous section. Use the existing ego(lite)
-session and one Space per source. Do not take over everyday tabs. Perform the
-searches and capture results now; do not wait for another agent or process.
+Use the ego-browser guide from the previous section and the existing ego(lite)
+session. Do not take over everyday tabs. Run board searches in parallel:
+
+- Create or reuse one task space named `jobhunt-research`.
+- Open no more than five Pages at once; ego-browser supports at most five
+  parallel Pages.
+- Split the configured boards into batches of five.
+- In each batch, call `task.newPage()` for every board and run the board work
+  with `Promise.all`.
+- Close each Page as soon as that board's capture is complete.
+- Continue with the next batch until every configured board has been searched.
+
+Do not create a separate task space per source. Do not wait for another agent or
+process. Perform the searches and capture results now.
 
 Sources, from `preferences.md`:
 
