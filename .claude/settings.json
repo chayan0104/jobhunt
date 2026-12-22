@@ -1,5 +1,12 @@
 {
   "permissions": {
     "bash": "allow"
+  },
+  "autoMode": {
+    "allow": [
+      "$defaults",
+      "approved",
+      "ego-browser nodejs"
+    ]
   }
 }
