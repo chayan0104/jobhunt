@@ -30,12 +30,12 @@ def run_timestamp(folder: Path) -> datetime:
 
 def find_stale_runs(
     root: Path,
-    days: int,
+    days: Optional[int],
     now: Optional[datetime] = None,
     keep: Iterable[str] = (),
 ) -> list[Path]:
     now = now or datetime.now()
-    cutoff = now - timedelta(days=days)
+    cutoff = now - timedelta(days=days) if days is not None else None
     keep_names = set(keep)
     found: list[Path] = []
     for base in (root / "results", root / "drafts"):
@@ -44,7 +44,7 @@ def find_stale_runs(
         for child in sorted(base.iterdir()):
             if child.is_symlink() or not child.is_dir() or child.name in keep_names:
                 continue
-            if run_timestamp(child) < cutoff:
+            if cutoff is None or run_timestamp(child) < cutoff:
                 found.append(child)
     return found
 

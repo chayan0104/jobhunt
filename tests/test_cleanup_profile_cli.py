@@ -31,6 +31,16 @@ def test_find_and_delete_only_old_run_folders(project):
     assert (project / "seen.json").exists() and (project / "out" / "tracker.csv").exists()
 
 
+def test_find_all_run_folders(project):
+    for base in ("results", "drafts"):
+        (project / base / "20260101-010000").mkdir(parents=True)
+        (project / base / "mock-20260102-020000").mkdir()
+
+    found = find_stale_runs(project, days=None)
+
+    assert sorted(p.parent.name for p in found) == ["drafts", "drafts", "results", "results"]
+
+
 def test_delete_refuses_paths_outside_results_and_drafts(project):
     outside = project / "profile.json"
     with pytest.raises(ValueError):

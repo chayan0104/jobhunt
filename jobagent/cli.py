@@ -465,16 +465,19 @@ def cmd_email(args: argparse.Namespace, s: Settings) -> int:
 
 
 def cmd_cleanup(args: argparse.Namespace, s: Settings) -> int:
-    days = args.days if args.days is not None else int(s.get("cleanup.retention_days", 7))
+    days = None if args.all else (
+        args.days if args.days is not None else int(s.get("cleanup.retention_days", 7))
+    )
     stale = find_stale_runs(s.root, days, keep=[args.keep] if args.keep else [])
     if not stale:
-        _out(f"Nothing older than {days} day(s) in results/ or drafts/.")
+        _out("Nothing to delete in results/ or drafts/." if days is None else f"Nothing older than {days} day(s) in results/ or drafts/.")
         return 0
     total = sum(dir_size(p) for p in stale)
     for p in stale:
         _out(f"  {p.parent.name}/{p.name}")
     if args.dry_run:
-        _out(f"Dry run: {len(stale)} folder(s), {total / 1024:.1f} KB would be deleted. Nothing removed.")
+        scope = "all run folders" if days is None else f"folders older than {days} day(s)"
+        _out(f"Dry run: {len(stale)} {scope}, {total / 1024:.1f} KB would be deleted. Nothing removed.")
         return 0
     removed = delete_runs(s.root, stale)
     _out(f"Deleted {removed} folder(s), freed {total / 1024:.1f} KB.")
@@ -525,7 +528,9 @@ def build_parser() -> argparse.ArgumentParser:
     em.add_argument("--send", action="store_true", help="send the saved digest")
 
     cl = sub.add_parser("cleanup", help="delete results/ and drafts/ folders older than N days")
-    cl.add_argument("--days", type=int, help="default: cleanup.retention_days in config.yaml (7)")
+    age = cl.add_mutually_exclusive_group()
+    age.add_argument("--days", type=int, help="default: cleanup.retention_days in config.yaml (7)")
+    age.add_argument("--all", action="store_true", help="delete every results/ and drafts/ run folder")
     cl.add_argument("--dry-run", action="store_true", help="list what would be deleted")
     cl.add_argument("--keep", help="never delete this run id")
     return parser
