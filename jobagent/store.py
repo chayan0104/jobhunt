@@ -75,6 +75,16 @@ class Store:
         )
         self.seen[job.job_id] = entry
 
+    def prune_rejected(self) -> None:
+        """Remove entries that are only prefilter rejects."""
+        rejected_ids = [
+            job_id
+            for job_id, entry in self.seen.items()
+            if entry.get("last_decision") == "rejected"
+        ]
+        for job_id in rejected_ids:
+            del self.seen[job_id]
+
     # --- application tracker ---------------------------------------------
     def _index(self) -> tuple[set[str], set[str], set[tuple[str, str]]]:
         if self._index_cache is None:

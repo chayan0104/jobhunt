@@ -25,7 +25,7 @@ search_links.md      generated ego(lite) search plan (python -m jobagent boards)
 results/<run-id>/    AI-Job-Hunt.csv (browser), research-log.md, pipeline.csv, summary.md, digest.html
 drafts/<run-id>/     application kits for the shortlist
 out/digest.html      latest digest preview; out/tracker.csv applied-job tracker
-seen.json            dedupe index + explicit applied tracker
+seen.json            non-rejected ATS/browser listings + explicit applied tracker
 ```
 
 ## CLI (run from the project root)

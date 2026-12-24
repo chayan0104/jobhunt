@@ -284,6 +284,7 @@ def cmd_run(args: argparse.Namespace, s: Settings) -> int:
     write_pipeline_csv(run_dir / "pipeline.csv", rows)
     write_text(run_dir / "summary.md", summary)
     if not mock:
+        store.prune_rejected()
         persistence_decisions = {
             job.job_id: decisions.get(job.job_id, "unscreened")
             for job in fresh
@@ -301,10 +302,13 @@ def cmd_run(args: argparse.Namespace, s: Settings) -> int:
             {drop.job_id: "duplicate" for _keep, drop, _reason in dup_pairs}
         )
         for job in fetched:
+            decision = persistence_decisions.get(job.job_id, "fetched")
+            if decision == "rejected":
+                continue
             store.record_seen(
                 job,
                 run_id,
-                persistence_decisions.get(job.job_id, "fetched"),
+                decision,
             )
         store.save()
         store.export_tracker(s.tracker_path)

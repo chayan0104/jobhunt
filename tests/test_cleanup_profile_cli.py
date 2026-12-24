@@ -84,7 +84,7 @@ def test_live_run_without_network_still_writes_outputs(project, monkeypatch, cap
     assert "ATS error" in (run_dir / "summary.md").read_text(encoding="utf-8")
 
 
-def test_live_run_records_every_fetched_job_in_seen(project, monkeypatch):
+def test_live_run_records_all_non_rejected_fetched_jobs_in_seen(project, monkeypatch):
     import jobagent.cli as cli
 
     today = date(2026, 1, 10)
@@ -123,10 +123,35 @@ def test_live_run_records_every_fetched_job_in_seen(project, monkeypatch):
     assert main(["run", "--run-id", "20260110-090000"]) == 0
 
     seen = json.loads((project / "seen.json").read_text(encoding="utf-8"))["seen"]
-    assert set(seen) == {job.job_id for job in fetched}
+    assert set(seen) == {fetched[0].job_id, fetched[2].job_id}
     assert seen[fetched[0].job_id]["last_decision"] == "shortlist"
-    assert seen[fetched[1].job_id]["last_decision"] == "rejected"
     assert seen[fetched[2].job_id]["last_decision"] == "duplicate"
+
+
+def test_live_run_prunes_existing_rejected_entries(project, monkeypatch):
+    import jobagent.cli as cli
+
+    (project / "seen.json").write_text(
+        json.dumps(
+            {
+                "version": 1,
+                "seen": {
+                    "old-rejected": {
+                        "title": "QA Engineer",
+                        "last_decision": "rejected",
+                    }
+                },
+                "applied": {},
+            }
+        ),
+        encoding="utf-8",
+    )
+    monkeypatch.setattr(cli, "fetch_all", lambda *a, **k: ([], []))
+
+    assert main(["run", "--run-id", "20260110-090000"]) == 0
+
+    seen = json.loads((project / "seen.json").read_text(encoding="utf-8"))["seen"]
+    assert "old-rejected" not in seen
 
 
 def test_applied_unknown_id_returns_error(project, capsys):

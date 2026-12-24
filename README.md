@@ -122,7 +122,7 @@ Dedupe: the same listing from ATS and browser sources is merged by URL, requisit
 - Browser research reads listings only. It never types passwords, creates accounts, solves CAPTCHAs, or clicks Apply.
 - Email requires `--send`. `failure` previews unless `--send` is given.
 - `--mock` never reads or writes `seen.json` and never sends email.
-- `seen.json` holds the dedupe index and the applied tracker. Only `applied <job_id>` adds to the tracker.
+- `seen.json` holds every non-rejected ATS/browser listing plus the applied tracker. Prefilter-rejected listings are omitted. Only `applied <job_id>` adds to the tracker.
 - `cleanup` deletes only old `results/` and `drafts/` run folders. It never touches `seen.json`, `out/tracker.csv`, `.env`, or your config and CV files.
 - `.gitignore` excludes `.env`, `seen.json`, `results/`, `drafts/`, `out/` and `.venv/`.
 
