@@ -1,9 +1,11 @@
-from datetime import datetime, timedelta
+import json
+from datetime import date, datetime, timedelta
 
 import pytest
 
 from jobagent.cleanup import delete_runs, find_stale_runs
 from jobagent.cli import main
+from jobagent.fetch import Job
 from jobagent.profile import build_profile
 
 
@@ -80,6 +82,51 @@ def test_live_run_without_network_still_writes_outputs(project, monkeypatch, cap
     assert (run_dir / "summary.md").exists()
     assert (project / "seen.json").exists()  # live runs do persist the dedupe index
     assert "ATS error" in (run_dir / "summary.md").read_text(encoding="utf-8")
+
+
+def test_live_run_records_every_fetched_job_in_seen(project, monkeypatch):
+    import jobagent.cli as cli
+
+    today = date(2026, 1, 10)
+    fetched = [
+        Job(
+            title="DevOps Engineer",
+            company="Acme",
+            location="Bengaluru",
+            url="https://example.test/acme/1",
+            source="greenhouse:acme",
+            posted=today,
+            description="AWS Kubernetes",
+        ),
+        Job(
+            title="QA Engineer",
+            company="Acme",
+            location="Bengaluru",
+            url="https://example.test/acme/2",
+            source="greenhouse:acme",
+            posted=today,
+            description="Testing",
+        ),
+        Job(
+            title="DevOps Engineer",
+            company="Acme",
+            location="Bengaluru",
+            url="https://example.test/acme/3",
+            source="browser:linkedin",
+            posted=today,
+            description="AWS Kubernetes",
+        ),
+    ]
+    monkeypatch.setattr(cli, "fetch_all", lambda *a, **k: (fetched, []))
+    monkeypatch.setattr(cli, "today_utc", lambda: today)
+
+    assert main(["run", "--run-id", "20260110-090000"]) == 0
+
+    seen = json.loads((project / "seen.json").read_text(encoding="utf-8"))["seen"]
+    assert set(seen) == {job.job_id for job in fetched}
+    assert seen[fetched[0].job_id]["last_decision"] == "shortlist"
+    assert seen[fetched[1].job_id]["last_decision"] == "rejected"
+    assert seen[fetched[2].job_id]["last_decision"] == "duplicate"
 
 
 def test_applied_unknown_id_returns_error(project, capsys):

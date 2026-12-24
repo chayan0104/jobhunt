@@ -8,7 +8,21 @@ argument-hint: [--mock] [--scorer llm] [--send]
 
 Arguments received: `$ARGUMENTS`
 
-You are the orchestrator for the jobagent pipeline. Run every shell command from the project root (the folder that contains `config.yaml`). Use `python -m jobagent ...` (on Windows, use `.venv\Scripts\python -m jobagent ...` if the venv is not activated).
+You are the orchestrator for the jobagent pipeline. Run every shell command from the project root (the folder that contains `config.yaml`).
+
+## Runtime selection
+Do not run a chained runtime-probe command. Run exactly one simple command per tool call, with no redirection or shell control operators.
+
+1. On Windows, run `.venv/Scripts/python.exe -m jobagent ...` directly. Use `.\.venv\Scripts\python.exe` only when the shell is PowerShell.
+2. If that command reports that the executable is missing, run `py -3.11 -m jobagent ...` as a separate tool call.
+3. If `py` is missing, run `python -m jobagent ...` as a separate tool call.
+4. If none works, run a separate WSL command:
+   ```
+   wsl.exe --cd "$PWD" --exec bash -lc "python3 -m jobagent ..."
+   ```
+5. Do not install Python or packages without the user's approval.
+
+Use the working command consistently for every pipeline invocation in this run.
 
 ## Guardrails (hard rules, always)
 - NEVER apply, click Apply / Easy Apply, submit any form, upload a CV, message employers or recruiters, or solve CAPTCHAs.
@@ -18,12 +32,16 @@ You are the orchestrator for the jobagent pipeline. Run every shell command from
 - Never print the contents of `.env` or any secret.
 
 ## Step 0 - Choose the mode
-- If `$ARGUMENTS` contains `--mock`: skip Step 1, run `python -m jobagent run --mock` in Step 2 (no `--browser-run`), then go to Step 3.
+- If `$ARGUMENTS` contains `--mock`: skip Step 1, run the resolved Python command with `-m jobagent run --mock` in Step 2 (no `--browser-run`), then go to Step 3.
 - Otherwise run Step 1 first.
 
 ## Step 1 - Browser research (the `jobagent-research` skill)
-Follow `.claude/skills/jobagent-research/SKILL.md` exactly. It creates `results/<RUN_ID>/AI-Job-Hunt.csv` and `results/<RUN_ID>/research-log.md`, and it returns the `RUN_ID`.
-If no browser tooling is available, or the browser stage fails, do not stop. Continue with an ATS-only run in Step 2 and say so clearly in your summary.
+1. Run `ego-browser skill` as a separate Bash tool call.
+2. If that command succeeds, read `.claude/skills/jobagent-research/SKILL.md` and follow it exactly. Use the ego-browser CLI from the skill guide; do not require a browser MCP tool or a Skill tool.
+3. If `ego-browser skill` fails because `ego-browser` is missing, continue with an ATS-only run in Step 2 and say so clearly in your summary.
+4. If the browser stage fails after ego-browser is available, do not stop. Continue with ATS-only and report the browser error.
+
+The browser stage creates `results/<RUN_ID>/AI-Job-Hunt.csv` and `results/<RUN_ID>/research-log.md`, and returns the `RUN_ID`.
 
 ## Step 2 - Pipeline (deterministic scorer by default)
 Run:

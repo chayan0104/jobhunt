@@ -65,6 +65,15 @@ Open the project folder in Claude Code, then:
 /delete_earlier_jobs 7    # delete results/ and drafts/ folders older than 7 days
 ```
 
+On Windows, `/jobagent --mock` uses `.venv\Scripts\python.exe` when available,
+then `py -3.11`, then `python`. If none works, it falls back to WSL's
+`python3`. A Windows virtual environment can be recreated with:
+
+```powershell
+py -3.11 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+```
+
 Claude will:
 1. run the `jobagent-research` skill. It opens one signed-in browser Space per board, in priority order (LinkedIn, Naukri, Foundit, Shine, Instahyre, Indeed, Cutshort, Wellfound, Hirist, Glassdoor). It does one search per title family per board first, then uses extra time. It skips login walls and verification checks and records them.
 2. run `python -m jobagent run --browser-run <RUN_ID>`;

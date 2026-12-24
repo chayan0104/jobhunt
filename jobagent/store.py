@@ -1,6 +1,6 @@
 """seen.json: the dedupe index plus the explicit application tracker.
 
-- "seen" holds every job the pipeline has examined (so it is not re-shown next time).
+- "seen" holds every ATS/browser listing fetched by the pipeline.
 - "applied" holds ONLY jobs the user explicitly marks with `python -m jobagent applied <id>`.
 - Store(None) is an in-memory store used by --mock runs: it never reads or writes seen.json.
 """
