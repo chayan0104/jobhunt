@@ -1,11 +1,5 @@
-# Core — needed for `run --mock --scorer keyword` (no API key required).
 requests>=2.31
 PyYAML>=6.0
-pypdf>=5.0
-
-# Optional Anthropic provider. Gemini, Groq, OpenAI-compatible and Ollama
-# use the HTTP client dependencies above.
+pypdf>=4.0
 anthropic>=0.40
-
-# Tests
 pytest>=8.0

@@ -1,0 +1,58 @@
+{
+  "name": "CHAYAN SAMANTA",
+  "current_title": "DevOps Engineer",
+  "years_experience": 5,
+  "core_skills": [
+    "AWS",
+    "AWS EKS",
+    "Kubernetes",
+    "CI/CD",
+    "Terraform/IaC",
+    "Docker",
+    "Jenkins",
+    "DevSecOps scanning",
+    "Linux/RHEL",
+    "Helm",
+    "Observability",
+    "Bash/Python scripting",
+    "Release/production support",
+    "Site reliability / incident response",
+    "Autoscaling (HPA/VPA)"
+  ],
+  "domains": [
+    "cloud infrastructure",
+    "DevOps",
+    "SRE",
+    "CI/CD",
+    "containers and orchestration",
+    "security",
+    "production support",
+    "BFSI"
+  ],
+  "notable_projects": [
+    "Built and maintain Jenkins CI/CD pipelines for 40+ enterprise applications, standardizing deployments and promotion gates",
+    "Deployed 15+ services on AWS EKS using Docker, Kubernetes and Helm, with HPA/VPA autoscaling and rolling updates",
+    "Automated 12 recurring deployment and operational tasks with Bash and Python, cutting manual effort by ~40% (about 15 hours)",
+    "Designed, built and rolled out a PIN-protected web portal that triggers and monitors Bash operations scripts across multi-node Linux environments",
+    "Reduced SSH-based operational tickets by 85% and cut log and dump collection from ~20 minutes to under 30 seconds"
+  ],
+  "education": "B.Tech, Computer Science and Engineering | Modern Institute of Engineering and Technology (MAKAUT) | 2016-2020 | GPA 8.04",
+  "target_titles": [
+    "DevOps Engineer",
+    "Senior DevOps Engineer",
+    "AWS DevOps Engineer",
+    "Release Engineer",
+    "CI/CD Engineer",
+    "DevSecOps Engineer",
+    "Site Reliability Engineer",
+    "SRE",
+    "Platform Engineer",
+    "Platform Engineer (AWS)",
+    "Cloud Infrastructure Engineer",
+    "Infrastructure Engineer (AWS)",
+    "AWS Cloud Engineer",
+    "Cloud Operations Engineer",
+    "Kubernetes Engineer"
+  ],
+  "seniority": "mid"
+}

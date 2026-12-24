@@ -1,7 +1,6 @@
 # Job-search preferences
 
 ## What I am looking for
-
 - Target roles: DevOps Engineer, DevSecOps Engineer, AWS DevOps Engineer, Cloud Infrastructure Engineer, Site Reliability Engineer (SRE), Platform Engineer, Platform Engineer (AWS), Infrastructure Engineer (AWS), Release Engineer
 - Seniority: Mid-level (5+ years experience); individual contributor (no people-management requirement)
 - Experience filter on job boards: 4 to 8 years
@@ -10,11 +9,10 @@
 - Remote hiring eligibility: India
 - Employment type: Permanent
 - Salary floor: No floor
-- Other hard dealbreakers: GCP-primary roles — GCP/Google Cloud required and AWS not mentioned (cloud-agnostic DevOps and AWS+GCP multi-cloud roles are fine)
+- Other hard dealbreakers: GCP-primary roles. GCP/Google Cloud required and AWS not mentioned. Cloud-agnostic DevOps and AWS+GCP multi-cloud roles are fine.
 - Companies to exclude: None
 
 ## Practical details
-
 - Work authorization: India
 - Sponsorship requirement: Not specified
 - Relocation: Open to major Indian tech hubs
@@ -24,21 +22,18 @@
 - Working language: English
 
 ## Salary rules
-
 - Undisclosed salary: Treat as Shortlist if every other requirement is verified (no salary floor)
 - Range crossing the floor: Not applicable (no floor)
 - Different currency or pay basis: Not applicable (no floor)
 - Published salary, when shown: record it, but do not exclude a role for it
 
 ## Nice to have (these raise the score, they are not required)
-
 - Preferred industries: BFSI, FinTech, Cloud/SaaS, Enterprise Technology
 - Preferred company size or stage: Mid-size to Large Enterprise
 - Preferred tools, technologies, or responsibilities: AWS (EKS, Terraform, IAM, VPC), Jenkins/CI-CD, Kubernetes, DevSecOps security scanning (Trivy, Checkov, SonarQube, SAST/DAST), Linux/RHEL automation
 - Other nice-to-haves: Platform engineering, automated deployment tooling, observability (Prometheus, Grafana, Dynatrace)
 
 ## Job boards
-
 - LinkedIn: signed in. Remote and Hybrid, past 2 days, no salary filter.
 - Naukri: signed in. Experience 4 to 8 years, freshest first.
 - Shine: signed in. Experience 4 to 8 years, freshest first.
@@ -53,16 +48,13 @@ Rules for all boards:
 - Do not exclude a recent, relevant listing only because it was not opened; keep it as "Needs review".
 
 ## How long and how much to search
-
 - Posting window: Last 2 days only, on every run. Keep undated listings only as "Needs review."
 - No listing-count limit. Inspect every matching listing posted within the window.
 - Maximum browsing time: 90 minutes across all sources.
 - Per-source minimum: at least one targeted search per role type on every board before spending extra time on any one source.
-- Source priority: LinkedIn, Naukri, Foundit, Shine, Instahyre, Indeed,
-  Cutshort, Wellfound, Hirist, and Glassdoor.
+- Source priority: LinkedIn, Naukri, Foundit, Shine, Instahyre, Indeed, Cutshort, Wellfound, Hirist, and Glassdoor.
 - User time zone: Asia/Kolkata
 
 ## Where to save results
-
 - Google Sheets: Not used.
 - Local backup: Always save the CSV and run summary in results/<run-id>/.

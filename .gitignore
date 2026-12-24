@@ -1,36 +1,34 @@
-# secrets — never commit
+# Secrets: never commit
 .env
-.env.bak
-.secrets/
-.claude/settings.local.json
+.env.*
+!.env.example
 
-# your actual resume-derived profile, run state, and generated output
-profile.json
-resume.*
-!chayansamanta_resume.pdf
+# Personal runtime state (dedupe index, tracker, fetched data, drafts, digests)
 seen.json
-out/
+seen.json.tmp
+seen.json.bak
 results/
 drafts/
-logs/
-*.bak
-*.html
-!jobhunt/templates/*.html
+out/
+search_links.md
+profile.json.bak
 
-# python
-__pycache__/
-*.py[cod]
+# Python
 .venv/
 venv/
-env/
+__pycache__/
+*.py[cod]
 *.egg-info/
+build/
+dist/
 .pytest_cache/
-.mypy_cache/
-PWP_jobhunt-main/
 
-# editors / os
-.github/
-.vscode/
-.idea/
+# Node (existing app)
+node_modules/
+.next/
+
+# OS / editor
 .DS_Store
 Thumbs.db
+.idea/
+.vscode/

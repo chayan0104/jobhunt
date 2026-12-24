@@ -1,11 +1,27 @@
-# Project metadata + tool config. The app itself runs from the source tree
-# (`python -m jobhunt ...` from the project root) — no install step needed.
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
 [project]
-name = "jobhunt"
+name = "jobagent"
 version = "1.0.0"
-description = "Personal automatic job-search pipeline: ATS + browser boards -> ranked digest. Never submits applications."
+description = "Keyless, Claude-Code-driven job search pipeline: find, filter, rank and email. Never applies."
+readme = "README.md"
 requires-python = ">=3.10"
-license = { text = "Personal project — see README.md (License)" }
+dependencies = [
+  "requests>=2.31",
+  "PyYAML>=6.0",
+  "pypdf>=4.0",
+  "anthropic>=0.40",
+  "pytest>=8.0",
+]
+
+[project.scripts]
+jobagent = "jobagent.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["jobagent*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+addopts = "-q"

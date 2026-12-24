@@ -1,0 +1,91 @@
+from datetime import datetime, timedelta
+
+import pytest
+
+from jobagent.cleanup import delete_runs, find_stale_runs
+from jobagent.cli import main
+from jobagent.profile import build_profile
+
+
+def test_find_and_delete_only_old_run_folders(project):
+    now = datetime(2026, 1, 20, 12, 0, 0)
+    old = (now - timedelta(days=10)).strftime("%Y%m%d-%H%M%S")
+    fresh = (now - timedelta(days=1)).strftime("%Y%m%d-%H%M%S")
+    for base in ("results", "drafts"):
+        (project / base / old).mkdir(parents=True)
+        (project / base / old / "x.md").write_text("old", encoding="utf-8")
+        (project / base / fresh).mkdir(parents=True)
+    (project / "seen.json").write_text("{}", encoding="utf-8")
+    (project / "out").mkdir()
+    (project / "out" / "tracker.csv").write_text("job_id\n", encoding="utf-8")
+
+    stale = find_stale_runs(project, days=7, now=now)
+    assert sorted(p.parent.name for p in stale) == ["drafts", "results"]
+    assert all(p.name == old for p in stale)
+
+    assert delete_runs(project, stale) == 2
+    assert (project / "results" / fresh).is_dir()
+    assert not (project / "results" / old).exists()
+    assert (project / "seen.json").exists() and (project / "out" / "tracker.csv").exists()
+
+
+def test_delete_refuses_paths_outside_results_and_drafts(project):
+    outside = project / "profile.json"
+    with pytest.raises(ValueError):
+        delete_runs(project, [outside])
+    assert outside.exists()
+
+
+def test_build_profile_extracts_core_fields():
+    cv = (
+        "# JANE DOE\nDevOps Engineer\nKolkata | jane@example.com\n\n"
+        "PROFESSIONAL SUMMARY\nDevOps Engineer with 5+ years of BFSI engineering experience.\n"
+        "- Deployed 15+ services on AWS EKS using Docker, Kubernetes and Helm, cutting risk by 40%.\n"
+        "B.Tech, Computer Science | Example Institute | 2016-2020\n"
+    )
+    profile = build_profile(cv, "- Target roles: SRE, Platform Engineer.")
+    assert profile["name"] == "JANE DOE"
+    assert profile["current_title"] == "DevOps Engineer"
+    assert profile["years_experience"] == 5
+    assert "AWS" in profile["core_skills"] and "EKS" in profile["core_skills"]
+    assert "BFSI" in profile["domains"]
+    assert profile["target_titles"] == ["SRE", "Platform Engineer"]
+
+
+def test_mock_run_end_to_end_is_offline_and_never_writes_seen(project, capsys):
+    rc = main(["run", "--mock"])
+    out = capsys.readouterr().out
+    assert rc == 0
+    assert "MOCK" in out
+    assert not (project / "seen.json").exists()
+    assert not (project / "out" / "tracker.csv").exists()
+    digest = (project / "out" / "mock" / "digest.html").read_text(encoding="utf-8")
+    assert "Northwind Payments" in digest and "MOCK RUN" in digest
+    assert "Lumen Cloud" not in digest  # GCP-only role filtered out
+    run_dirs = list((project / "results").glob("mock-*"))
+    assert len(run_dirs) == 1 and (run_dirs[0] / "pipeline.csv").exists() and (run_dirs[0] / "summary.md").exists()
+
+
+def test_mock_with_send_is_refused(project, capsys):
+    assert main(["run", "--mock", "--send"]) == 2
+    assert not (project / "seen.json").exists()
+
+
+def test_live_run_without_network_still_writes_outputs(project, monkeypatch, capsys):
+    import jobagent.cli as cli
+
+    monkeypatch.setattr(cli, "fetch_all", lambda *a, **k: ([], ["ATS error: greenhouse:x -> offline"]))
+    assert main(["run", "--run-id", "20260110-090000"]) == 0
+    run_dir = project / "results" / "20260110-090000"
+    assert (run_dir / "summary.md").exists()
+    assert (project / "seen.json").exists()  # live runs do persist the dedupe index
+    assert "ATS error" in (run_dir / "summary.md").read_text(encoding="utf-8")
+
+
+def test_applied_unknown_id_returns_error(project, capsys):
+    assert main(["applied", "does-not-exist"]) == 1
+
+
+def test_failure_notice_is_preview_without_send(project, capsys):
+    assert main(["failure", "--note", "ATS down"]) == 0
+    assert "NOT emailed" in capsys.readouterr().out

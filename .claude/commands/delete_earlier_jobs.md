@@ -1,12 +1,33 @@
 ---
-description: Delete all previous job search records and generated outputs
+description: Delete older fetched job data (results/ and drafts/ run folders). Keeps seen.json, the tracker and your config.
 allowed-tools: Bash(*)
+argument-hint: [days, default 7]
 ---
 
-Delete only job-run records and generated outputs:
+# /delete_earlier_jobs
 
-!`rm -rf -- out results drafts logs C:/Users/mecha/ego/jobhunt-*; rm -f -- seen.json search-links.md; printf 'Deleted previous job records.\n'`
+Requested age in days: `$ARGUMENTS` (if empty, use 7).
 
-Do not delete `.env`, `profile.json`, configuration, CV, source code, or the
-`C:/Users/mecha/ego` directory itself. Only generated `jobhunt-*` run folders
-inside it are removed.
+Run every command from the project root.
+
+## Steps
+1. Validate the number of days. It must be a whole number greater than or equal to 0. If it is not, use 7 and say so.
+2. Preview first:
+   ```
+   python -m jobagent cleanup --days <N> --dry-run
+   ```
+   Show the folders and sizes listed.
+3. If the preview lists folders, delete them:
+   ```
+   python -m jobagent cleanup --days <N>
+   ```
+   If the user wants the latest run kept, add `--keep <RUN_ID>`.
+4. Report what was deleted, and the space freed.
+
+## What is deleted
+Only `results/<run-id>/` and `drafts/<run-id>/` folders whose run time is older than N days. That is fetched job data: browser CSVs, research logs, pipeline CSVs, summaries, digest copies and application drafts.
+
+## What is never touched
+`seen.json` (the dedupe index and the applied tracker), `out/tracker.csv`, `out/digest.html`, `.env`, `config.yaml`, `companies.yaml`, `profile.json`, `cv.md`, `preferences.md`, `search_links.md`, and anything outside `results/` and `drafts/`.
+
+Do not delete files by hand with `rm` or `del`. Always use the cleanup command, which enforces these rules.

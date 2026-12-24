@@ -1,91 +1,60 @@
-# Job Hunt — Claude project context
+# jobagent - project context for Claude Code
 
 ## What this is
-A personal, keyless job-search agent pipeline:
-**profile → fetch (ATS boards + browser research) → prefilter → match/score → digest → email**
+A personal, keyless job-search pipeline run through Claude Code:
+**profile -> browser research (skill) + ATS fetch -> dedupe -> prefilter -> score -> draft -> digest -> (optional) email**
 
-It finds, filters, ranks and emails jobs. It **never** applies, submits forms,
-uploads your CV, sends messages, or solves CAPTCHAs.
+It finds, filters, ranks and emails jobs. It **never** applies, submits forms, uploads your CV, messages employers, or solves CAPTCHAs.
 
-## Root directory layout
+## Entry points
+- `/jobagent [--mock] [--scorer llm] [--send]`: main command (`.claude/commands/jobagent.md`). Runs the research skill, then the pipeline, then presents results.
+- `/delete_earlier_jobs [days]`: deletes old `results/` and `drafts/` run folders (`.claude/commands/delete_earlier_jobs.md`).
+- Browser research skill: `.claude/skills/jobagent-research/SKILL.md`.
+
+## Layout
 ```
-D:\AI\job-agent\
-├── jobhunt/            # Python package (the pipeline)
-│   ├── cli.py          # CLI entry — python -m jobhunt <command>
-│   ├── __main__.py     # calls cli.main()
-│   ├── fetch.py        # ATS adapters (Greenhouse, Lever, Ashby, SmartRecruiters), Job dataclass
-│   ├── matcher.py      # Deterministic 5-dimension 0-10 rubric scorer
-│   ├── dedupe.py       # Cross-source dedupe (URL / requisition / title+location+description overlap)
-│   ├── prefilter.py    # Free deterministic filter (title, location, age, GCP-only, India-remote hint)
-│   ├── llm.py          # LLM screen/draft layer + provider-agnostic clients
-│   ├── providers.py    # Anthropic/Gemini/OpenAI-compatible/Groq/Ollama providers
-│   ├── digest.py       # HTML digest builder (inline CSS for Gmail)
-│   ├── report.py       # results/<run-id>/ CSV + summary.md writer
-│   ├── store.py        # seen.json tracker; is_applied_job(); mark_applied(); export_csv()
-│   ├── profile.py      # Resume → profile.json extraction
-│   ├── boards.py       # ego(lite) search plan builder per board
-│   ├── browser_source.py # Reads results/*/AI-Job-Hunt.csv back into Job objects
-│   ├── mailer.py       # SMTP email sender (Gmail app password)
-│   └── mock.py         # Offline test fixtures
-├── profile.json        # Candidate profile (Chayan Samanta, DevOps, 5 years)
-├── profile.example.json
-├── cv.md               # CV source of truth
-├── preferences.md      # Job/location preferences
-├── config.yaml         # Filters, thresholds, board settings, output paths
-├── companies.yaml      # 20+ company ATS slugs
-├── .env                # Gmail SMTP (SENSITIVE — gitignored, NEVER commit)
-├── .env.example
-├── pyproject.toml      # Project metadata + pytest config (testpaths = tests)
-├── requirements.txt
-├── README.md           # User-facing run instructions
-└── .claude/            # Claude CLI/app integration
-    ├── commands/jobhunt.md        # /jobhunt slash command
-    ├── commands/delete_earlier_jobs.md
-    └── skills/jobhunt-research/SKILL.md  # browser research stage
+jobagent/            Python package (cli, fetch, dedupe, prefilter, matcher, llm, providers,
+                     digest, report, store, profile, boards, browser_source, mailer, cleanup, mock, config)
+profile.json         candidate profile (built from cv.md, hand-curated fields win)
+cv.md                CV source of truth
+preferences.md       job and location preferences, board rules, search window
+config.yaml          filters, thresholds, board settings, paths
+companies.yaml       ATS board slugs (Greenhouse, Lever, Ashby, SmartRecruiters)
+search_links.md      generated ego(lite) search plan (python -m jobagent boards)
+.env                 SECRETS (gitignored). Never commit, never print.
+results/<run-id>/    AI-Job-Hunt.csv (browser), research-log.md, pipeline.csv, summary.md, digest.html
+drafts/<run-id>/     application kits for the shortlist
+out/digest.html      latest digest preview; out/tracker.csv applied-job tracker
+seen.json            dedupe index + explicit applied tracker
 ```
 
-## CLI entry points (run from D:\AI\job-agent)
-- `python -m jobhunt run`          — daily pipeline (ATS + email)
-- `python -m jobhunt run --mock`   — offline dry run with bundled fixtures
-- `python -m jobhunt run --scorer llm`  — LLM screen instead of deterministic
-- `python -m jobhunt run --send`   — actually email the digest
-- `python -m jobhunt profile --resume cv.md`  — build profile.json from resume
-- `python -m jobhunt boards`       — ego(lite) search plan for signed-in boards
-- `python -m jobhunt applied <job_id>`  — mark a job as applied
-- `python -m jobhunt followup --days 7`   — nudge list for quiet applications
-- `python -m jobhunt stats`        — tracker summary
-- `python -m jobhunt failure --note "..."`  — email a FAILED notice
-- `/jobhunt` — Claude project command (runs research skill + keyword pipeline)
+## CLI (run from the project root)
+- `python -m jobagent run [--browser-run <RUN_ID>] [--scorer llm] [--send]`
+- `python -m jobagent run --mock`: offline dry run with fixtures; never writes seen.json
+- `python -m jobagent newrun` / `boards` / `profile --resume cv.md` / `stats`
+- `python -m jobagent applied <job_id> --note "..."`: record a job the user applied to
+- `python -m jobagent followup --days 7` / `failure --note "..." [--send]`
+- `python -m jobagent cleanup --days N [--dry-run]`
 
-## Pipeline stages (cli.py cmd_run)
-1. **fetch** — ATS boards (Greenhouse/Lever/Ashby/SmartRecruiters) + optional browser CSV merge
-2. **prefilter** — deterministic title/location/age/GCP filter (free, no LLM)
-3. **screen** — deterministic keyword scorer or LLM screen (batched, with deterministic fallback)
-4. **draft** — LLM application kit for shortlist (cover note, bullets, gaps, outreach)
-5. **digest** — HTML digest + results CSV + summary.md, optionally emailed
+On Windows use `.venv\Scripts\python -m jobagent ...` if the venv is not activated.
 
-## Environment
-- Python 3.10+, venv at `.venv\`
-- `requirements.txt`: requests, PyYAML, pypdf, anthropic, pytest
-- `.env` (gitignored): `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `MAIL_TO`
-- No AI API key required for the default (deterministic) scorer
+## Pipeline stages
+1. **fetch**: ATS boards (keyless public APIs) plus the browser CSV from `--browser-run`.
+2. **dedupe**: same URL, same requisition, or same company+title+location with overlapping description.
+3. **prefilter**: title include/exclude regexes, location (India or India-remote), posted within 2 days (undated = Needs review), GCP-only roles dropped.
+4. **screen**: deterministic 0-10 rubric (default), or LLM batch screen with deterministic fallback.
+5. **draft**: application kit per shortlisted role (cover note, tailored bullets, gaps, recruiter outreach draft for the user to send).
+6. **digest**: HTML digest (inline CSS for Gmail), `pipeline.csv`, `summary.md`. Email only with `--send`.
 
-## Security boundaries (hard rules)
-- **NEVER commit `.env`** — it contains the actual Gmail app password
-- The agent never applies, submits forms, uploads CV, sends messages, or solves CAPTCHAs
-- Browser research respects login walls and skips CAPTCHAs
-- Mock runs never write to the `seen.json` dedupe store
+## Security rules (hard)
+- NEVER commit `.env` (it contains the Gmail app password). `.env.example` is the only env file in git.
+- The agent never applies, submits forms, uploads a CV, messages employers, or solves CAPTCHAs.
+- Browser research respects login walls and skips verification checks. It never types passwords or creates accounts.
+- Email is only sent with an explicit `--send` flag. `failure` previews unless `--send` is given.
+- Mock runs never read or write `seen.json`, and never send email.
+- Deletion only touches `results/` and `drafts/` run folders older than N days. It never touches `seen.json`, the tracker, or config.
 
-## Outputs
-- `out/digest.html` — digest preview
-- `out/tracker.csv` — application tracker
-- `results/<run-id>/` — browser and ATS results (`AI-Job-Hunt.csv`, `summary.md`)
-- `drafts/<run-id>/` — drafted application kits
-- `seen.json` — dedupe index + application tracker (only explicitly applied jobs)
-
-## Claude integration notes
-
-- The `/jobhunt` command lives at `.claude\commands\jobhunt.md`
-- Browser research uses the `jobhunt-research` skill at `.claude\skills\jobhunt-research\`
-- All paths under `D:\AI\job-agent\` should be referenced as **absolute paths** in commands
-- The project-level `CLAUDE.md` is the source of truth for Claude CLI and Claude app project behavior
+## Conventions
+- All paths use `pathlib` and work on Windows and Unix. Console output is ASCII-safe.
+- Thresholds and filters live in `config.yaml`. Change them there, not in Python.
+- Keep `preferences.md`, `cv.md` and `profile.json` in sync. Re-run `python -m jobagent profile --resume cv.md` after CV changes.

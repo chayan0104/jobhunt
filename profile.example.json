@@ -1,43 +1,14 @@
 {
-  "name": "Sample Candidate",
-  "current_title": "Software Engineer II",
-  "years_experience": 3,
-  "core_skills": [
-    "Go",
-    "Java",
-    "Python",
-    "distributed systems",
-    "Kubernetes",
-    "Kafka",
-    "gRPC",
-    "PostgreSQL",
-    "Redis",
-    "Docker",
-    "Terraform",
-    "observability",
-    "TCP/IP",
-    "HTTP",
-    "DNS",
-    "system design"
-  ],
-  "domains": [
-    "backend services",
-    "distributed systems",
-    "CDN and edge networking",
-    "platform infrastructure"
-  ],
+  "name": "Your Name",
+  "current_title": "DevOps Engineer",
+  "years_experience": 5,
+  "core_skills": ["AWS", "Kubernetes", "Terraform", "CI/CD", "Linux"],
+  "domains": ["cloud infrastructure", "DevOps", "SRE"],
   "notable_projects": [
-    "Rebuilt a request-routing layer in Go, cutting p99 latency from 340ms to 95ms",
-    "Owned the migration of 40 services onto Kubernetes with zero customer-facing downtime",
-    "Built a Kafka-based event pipeline handling 1.2B events/day"
+    "One concrete, quantified achievement from your CV",
+    "Another concrete, quantified achievement from your CV"
   ],
-  "education": "B.E. Computer Science, 2022",
-  "target_titles": [
-    "Software Engineer",
-    "Backend Engineer",
-    "Software Development Engineer",
-    "Site Reliability Engineer",
-    "Platform Engineer"
-  ],
+  "education": "Degree | University | Years",
+  "target_titles": ["DevOps Engineer", "Site Reliability Engineer", "Platform Engineer"],
   "seniority": "mid"
 }

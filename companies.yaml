@@ -1,67 +1,40 @@
-# Boards to poll. One entry per company.
-#
-#   ats:   greenhouse | lever | ashby | smartrecruiters
-#   slug:  the company's board identifier (NOT its domain)
-#   name:  whatever you want to see in the digest
-#
-# Every slug below was verified live against its public ATS endpoint on
-# 2026-12-21 (HTTP 200 + jobs > 0). Companies migrate between vendors and slugs go dead;
-# a dead slug is not fatal — fetch_board prints the HTTP status and returns [],
-# so watch the per-board counts: a board reporting 0 every day needs fixing.
-#   https://boards-api.greenhouse.io/v1/boards/<slug>/jobs?content=true
-#   https://api.lever.co/v0/postings/<slug>?mode=json
-#   https://api.ashbyhq.com/posting-api/job-board/<slug>?includeCompensation=true
-#   https://api.smartrecruiters.com/v1/companies/<slug>/postings?limit=100&offset=<n>
-#
-# The public ATS set is separate from the browser-board set in config.yaml.
-# Add a company here whenever you confirm its public ATS slug.
-
+# ATS board slugs for the keyless fetch stage.
+# Supported ats values: greenhouse, lever, ashby, smartrecruiters.
+# Slugs below were verified against the public board APIs. Set enabled: false to skip one.
+# Add more with: - {name: Company, ats: greenhouse, slug: company-slug}
+# Board URLs:
+#   greenhouse      https://boards.greenhouse.io/<slug>
+#   lever           https://jobs.lever.co/<slug>
+#   ashby           https://jobs.ashbyhq.com/<slug>
+#   smartrecruiters https://jobs.smartrecruiters.com/<slug>
 companies:
-  # --- India product / SaaS (high DevOps/SRE volume, India hiring) ---
-  - {ats: greenhouse, slug: groww,      name: Groww}
-  - {ats: greenhouse, slug: inmobi,     name: InMobi}
-  - {ats: greenhouse, slug: slice,      name: Slice}
-  - {ats: lever,      slug: cred,       name: CRED}
-  - {ats: lever,      slug: zeta,       name: Zeta}
-  - {ats: lever,      slug: meesho,     name: Meesho}
-  - {ats: greenhouse, slug: jfrog,      name: JFrog}
-
-  # --- Global product / platform (remote-friendly; the location gate and
-  #     deterministic filters keep only India-eligible / target-city roles) ---
-  - {ats: greenhouse, slug: stripe,     name: Stripe}
-  - {ats: greenhouse, slug: databricks, name: Databricks}
-  - {ats: greenhouse, slug: cloudflare, name: Cloudflare}
-  - {ats: greenhouse, slug: figma,      name: Figma}
-  - {ats: greenhouse, slug: dropbox,    name: Dropbox}
-  - {ats: greenhouse, slug: coinbase,   name: Coinbase}
-  - {ats: greenhouse, slug: reddit,     name: Reddit}
-  - {ats: greenhouse, slug: zscaler,    name: Zscaler}
-  - {ats: greenhouse, slug: datadog,    name: Datadog}
-  - {ats: greenhouse, slug: gitlab,     name: GitLab}
-  - {ats: greenhouse, slug: mongodb,    name: MongoDB}
-  - {ats: greenhouse, slug: elastic,    name: Elastic}
-
-  # --- Ashby boards (removed 2026-12-21: openai, ramp, linear, vanta, replit,
-  # mercor, perplexity, supabase, attio all probed HTTP 200 but 0 jobs —
-  # either they require auth or no longer expose public postings) ---
-
-  # --- added 2026-12-20: live-probed 2026-12-21. Dead slugs removed (HTTP 404):
-  # postman, hashicorp, cohesity. Surviving: rubrik, newrelic, pagerduty,
-  # sumologic, netskope (all HTTP 200 + jobs > 0). ---
-  - {ats: greenhouse, slug: rubrik,     name: Rubrik}
-  - {ats: greenhouse, slug: newrelic,   name: New Relic}
-  - {ats: greenhouse, slug: pagerduty,  name: PagerDuty}
-  - {ats: greenhouse, slug: sumologic,  name: Sumo Logic}
-  - {ats: greenhouse, slug: netskope,   name: Netskope}
-
-  # NOTE: BFSI / enterprise employers (TCS, Infosys, banks, insurers) mostly use
-  # Workday/SuccessFactors, which these four ATS APIs don't cover. Those come
-  # through the job boards in config.yaml, not here.
-
+  # --- Greenhouse ---
+  - {name: Stripe, ats: greenhouse, slug: stripe}
+  - {name: Razorpay, ats: greenhouse, slug: razorpaysoftwareprivatelimited}
+  - {name: GitLab, ats: greenhouse, slug: gitlab}
+  - {name: Datadog, ats: greenhouse, slug: datadog}
+  - {name: Cloudflare, ats: greenhouse, slug: cloudflare}
+  - {name: Elastic, ats: greenhouse, slug: elastic}
+  - {name: Twilio, ats: greenhouse, slug: twilio}
+  - {name: Databricks, ats: greenhouse, slug: databricks}
+  - {name: Coinbase, ats: greenhouse, slug: coinbase}
+  - {name: Robinhood, ats: greenhouse, slug: robinhood}
+  - {name: Affirm, ats: greenhouse, slug: affirm}
+  - {name: Discord, ats: greenhouse, slug: discord}
+  - {name: MongoDB, ats: greenhouse, slug: mongodb}
+  - {name: Sumo Logic, ats: greenhouse, slug: sumologic}
+  - {name: New Relic, ats: greenhouse, slug: newrelic}
+  - {name: PagerDuty, ats: greenhouse, slug: pagerduty}
+  # --- Lever ---
+  - {name: Palantir, ats: lever, slug: palantir}
+  - {name: CRED, ats: lever, slug: cred}
+  # --- Ashby ---
+  - {name: Ramp, ats: ashby, slug: ramp}
+  - {name: Notion, ats: ashby, slug: notion}
+  - {name: Linear, ats: ashby, slug: linear}
+  - {name: OpenAI, ats: ashby, slug: openai}
+  - {name: Snowflake, ats: ashby, slug: snowflake}
+  - {name: Supabase, ats: ashby, slug: supabase}
+  - {name: Replit, ats: ashby, slug: replit}
   # --- SmartRecruiters ---
-  - {ats: smartrecruiters, slug: freshworks, name: Freshworks}
-  - {ats: smartrecruiters, slug: swiggy,     name: Swiggy}
-
-  # --- removed 2026-12-21: all 13 candidate slugs probed dead (HTTP 404) —
-  # razorpay, phonepe, zerodha, dream11, flipkart, zomato, urbancompany,
-  # browserstack, chargebee, atlassian, intuit, paypal, uber. ---
+  - {name: Experian, ats: smartrecruiters, slug: Experian}

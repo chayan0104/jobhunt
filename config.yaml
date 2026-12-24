@@ -1,10 +1,10 @@
-# jobhunt configuration — tailored to Chayan Samanta (AWS DevOps / SRE, 5+ yrs, BFSI).
-# Everything tunable lives here — no editing Python.
-# Tune `filters` first. It is deterministic and free.
-# Source of truth: preferences.md, cv.md, profile.json. Keep them in sync.
+# jobagent configuration - tailored to Chayan Samanta (AWS DevOps / SRE, 5+ yrs, BFSI).
+# Everything tunable lives here, so no Python editing is needed.
+# Tune `filters` first: it is deterministic and free.
+# Source of truth: preferences.md, cv.md, profile.json. Keep all three in sync.
 
 filters:
-  # Title regexes, matched case-insensitively against the job title only.
+  # Title regexes, matched case-insensitively against the job TITLE only.
   # A title must match at least one include AND zero excludes.
   include_titles:
     - '\bdevops\b'                       # covers "DevOps Engineer", "Senior DevOps", "DevOps Lead" etc.
@@ -32,8 +32,7 @@ filters:
     - '\beks\b'
     - '\beks engineer\b'
     - '\bk8s\b'
-    # Removed: '\bsystems engineer\b' — mostly generic IT/app "Systems Engineer"
-    # roles (volume noise); the specific families above already catch real ones.
+    # Removed on purpose: '\bsystems engineer\b' (mostly generic IT/app roles, volume noise).
 
   # Anything matching these is dropped even if an include matched.
   # Senior IS included on purpose. Staff / Principal / management are out (IC preference).
@@ -43,8 +42,8 @@ filters:
     - '\b(manager|management)\b'
     - '\b(intern|internship|apprentice|trainee)\b'
     - '\b(sales|account executive|marketing|recruit\w*)\b'
-    # Was '\b(...support|success)\b', which wrongly killed "Production Support
-    # Engineer" / "DevOps Support Engineer". Now only customer-facing support.
+    # Only customer-facing support is excluded. "Production Support Engineer" and
+    # "DevOps Support Engineer" are kept.
     - '\b(customer|technical|client) (support|success)\b'
     - '\bsupport (executive|associate|analyst|specialist)\b'
     - '\b(frontend|front-end|ios|android|mobile|game|designer)\b'
@@ -55,9 +54,7 @@ filters:
     - '\bmachine learning\b'
     - '\bml engineer\b'
     - '\bdeep learning\b'
-    # AI Platform / AI Mode roles are excluded: user wants DevOps/AWS/SRE roles,
-    # not ML-platform or AI-mode engineering titles (e.g. "AI Platform: AI Model
-    # Services"). Match the AI Platform/AI Mode label anywhere in the title.
+    # AI Platform / AI Mode labelled roles are ML-platform titles, not DevOps/SRE.
     - '\bai platform\b'
     - '\bai mode\b'
     - '\bai model\b'
@@ -67,13 +64,12 @@ filters:
     - '\bai lead\b'
     - '\b(network|desktop|helpdesk|help desk) engineer\b'
     - '\b(soc|security) analyst\b'
-    # App-dev roles are dropped UNLESS the title also names a DevOps/SRE/platform/
-    # cloud word, so "Software Engineer - SRE" or "Backend Platform Engineer"
-    # survive (the old rule dropped them before scoring).
+    # App-dev roles are dropped UNLESS the title also names a DevOps/SRE/platform/cloud word,
+    # so "Software Engineer - SRE" or "Backend Platform Engineer" survive.
     - '^(?!.*\b(devops|devsecops|sre|site reliability|platform|cloud|infrastructure|aws|kubernetes)\b).*\b(software|backend|back-end|full-stack|fullstack)\b.*\bengineer\b'
     - '^(?!.*\b(devops|devsecops|sre|site reliability|platform|cloud|infrastructure|aws|kubernetes)\b).*\bengineer\b.*\b(backend|back-end|frontend|front-end)\b'
 
-  # Substrings matched against "<location> <title>", case-insensitive.
+  # Substrings (whole words) matched against "<location> <title>", case-insensitive.
   locations:
     - kolkata
     - bangalore
@@ -91,8 +87,7 @@ filters:
     - new delhi
     - ncr
     - india
-    # Tier-2 / emerging India tech hubs (catch "Remote, India" roles that name a
-    # hiring city, and on-site roles in secondary cities).
+    # Tier-2 / emerging India tech hubs.
     - ahmedabad
     - coimbatore
     - kochi
@@ -112,45 +107,64 @@ filters:
     - chandigarh
     - dehradun
     - nagpur
-    - sureshwar
     - remote india
     - remote-india
-    - remote-indian
 
-  # If true, anything reading as remote passes the location gate; the matcher
-  # then penalises roles that do not hire in India.
+  # Remote roles pass the location gate. Roles restricted to another country are dropped
+  # (e.g. "Remote - United States"). The matcher still rewards India-eligible remote roles.
   allow_remote: true
 
-  # Standing rule: ONLY the last 2 days, on every run.
+  # Standing rule: ONLY the last 2 days, on every run. Undated listings stay as "Needs review".
   max_age_days: 2
 
   # AWS-first: drop GCP-primary roles (GCP named, AWS never mentioned).
-  # Keep true. This gate needs the FULL JD, so it must run before any
-  # truncation (screen_jd_chars only affects what the LLM sees).
+  # This gate reads the FULL description, so it runs before any truncation.
   exclude_gcp_without_aws: true
 
-# --- Optional AI stages ----------------------------------------------------
-screen_batch_size: 12     # 16 -> 12: longer JD excerpts below, keep each call a sane size
+# --- deterministic rubric (matcher.py) ----------------------------------------
+scoring:
+  weights:
+    title: 0.20
+    skills: 0.30
+    seniority: 0.15
+    domain: 0.10
+    location: 0.15
+    arrangement: 0.10
+
+# --- optional LLM stages (only used with --scorer llm) -------------------------
+screen_batch_size: 12     # jobs per LLM call
 screen_retries: 1
-screen_fallback: true
-screen_jd_chars: 1500     # 800 -> 1500: 800 chars often cut off before the stack list
-                          # (AWS/EKS/Terraform/GCP mentions), hurting scoring accuracy
-draft_jd_chars: 6000
+screen_fallback: true     # missing or failed LLM items fall back to the deterministic score
+screen_jd_chars: 1500     # JD excerpt sent for screening
+draft_jd_chars: 6000      # JD text sent when drafting application kits
 score_threshold: 6.0      # raise to 6.5-7 if the digest is noisy; lower if it is empty
-max_per_digest: 8         # 5 -> 8: with a 2-day window and ~6.0 cutoff, 5 slots drops good roles
+max_per_digest: 8         # shortlist cap; extra qualifying roles are marked "overflow"
 
-# --- fetch parallelization -------------------------------------------------
-max_workers: 12
-
-# --- paths ------------------------------------------------------------------
+# --- fetch -----------------------------------------------------------------------
+max_workers: 12           # parallel ATS requests
 companies_file: companies.yaml
+
+# --- paths (relative to the project root) ---------------------------------------
 profile_file: profile.json
 seen_file: seen.json
 digest_file: out/digest.html
 tracker_csv: out/tracker.csv
+results_dir: results
+drafts_dir: drafts
+mock_out_dir: out/mock
 
-# --- broad search: signed-in boards + run limits (preferences.md) -----------
+# --- search plan (search_links.md, python -m jobagent boards) -------------------
 experience_filter: [4, 8]
+search:
+  location: India
+  # Source priority. One ego(lite) Space per board, in this order.
+  board_order: [linkedin, naukri, foundit, shine, instahyre, indeed, cutshort, wellfound, hirist, glassdoor]
+  # Maps role names (from preferences.md "Target roles" and profile.json target_titles) to families.
+  family_rules:
+    - {family: devsecops, pattern: 'devsecops'}
+    - {family: devops, pattern: 'devops|release|ci/cd|kubernetes|k8s|\beks\b'}
+    - {family: sre-platform, pattern: '\bsre\b|site reliability|platform'}
+    - {family: cloud-infra, pattern: 'cloud|infrastructure|reliability'}
 
 boards:
   linkedin:  {signed_in: true}
@@ -158,7 +172,7 @@ boards:
   foundit:   {signed_in: true}
   shine:     {signed_in: true}
   instahyre: {signed_in: true}
-  indeed:    {signed_in: true}   # preferences: try once, skip on Cloudflare/CAPTCHA
+  indeed:    {signed_in: true}    # preferences: try once, skip on Cloudflare/CAPTCHA
   cutshort:  {signed_in: true}
   wellfound: {signed_in: true}
   hirist:    {signed_in: true}
@@ -168,4 +182,8 @@ limits:
   max_age_days: 2
 
 browser:
+  # false: the pipeline only merges a browser CSV when you pass --browser-run <run-id>.
   auto_include_latest: false
+
+cleanup:
+  retention_days: 7         # default for `python -m jobagent cleanup` and /delete_earlier_jobs
