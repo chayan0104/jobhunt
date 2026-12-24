@@ -75,7 +75,7 @@ py -3.11 -m venv .venv
 ```
 
 Claude will:
-1. run the `jobagent-research` skill. It opens one signed-in browser Space per board, in priority order (LinkedIn, Naukri, Foundit, Shine, Instahyre, Indeed, Cutshort, Wellfound, Hirist, Glassdoor). It does one search per title family per board first, then uses extra time. It skips login walls and verification checks and records them.
+1. run the `jobagent-research` skill. It opens one signed-in browser Space per board and searches LinkedIn, Naukri, Foundit, Shine, Hirist, and Indeed in parallel. It does one search per title family per board first, then uses extra time. It skips login walls, verification checks, and already-applied listings.
 2. run `python -m jobagent run --browser-run <RUN_ID>`;
 3. show you the funnel, the shortlist table (score, role, company, link, why, gaps), "Needs review" items and skipped boards;
 4. ask once: "Email this digest?" Email is sent only on your explicit yes.
@@ -96,6 +96,7 @@ All commands run from the project root.
 | `python -m jobagent run --mock` | Offline dry run with fixtures. Never writes `seen.json`. |
 | `python -m jobagent run --scorer llm` | LLM batch screen (falls back to deterministic if the LLM fails). |
 | `python -m jobagent run --send` | Email the digest (needs SMTP settings in `.env`). |
+| `python -m jobagent email --run-id <RUN_ID> --send` | Email an existing saved digest exactly once without rerunning the pipeline. |
 | `python -m jobagent run --no-ats` | Browser CSV only. |
 | `python -m jobagent newrun` | Create `results/<run-id>/` and print the id (used by the research skill). |
 | `python -m jobagent profile --resume cv.md` | Build or refresh `profile.json` (`--replace` lets extracted values win). |

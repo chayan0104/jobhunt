@@ -38,13 +38,12 @@
 - Naukri: signed in. Experience 4 to 8 years, freshest first.
 - Shine: signed in. Experience 4 to 8 years, freshest first.
 - Foundit: signed in. Experience 4 to 8 years, freshest first.
-- Instahyre: signed in. Check matched opportunities and search by title.
+- Hirist: signed in. Search by title.
 - Indeed: try once. Skip it if a Cloudflare or CAPTCHA check appears.
-- Cutshort, Wellfound, Hirist, Glassdoor India: optional. Search only if signed in.
 
 Rules for all boards:
 - Never enter passwords, solve verification checks, or create accounts. If a board asks for login or verification, skip it and report it.
-- If a board shows that I have already applied to a role, mark it "Already applied" and exclude it.
+- If a board shows that I have already applied to a role, skip it completely. Do not add it to the CSV.
 - Do not exclude a recent, relevant listing only because it was not opened; keep it as "Needs review".
 
 ## How long and how much to search
@@ -52,7 +51,8 @@ Rules for all boards:
 - No listing-count limit. Inspect every matching listing posted within the window.
 - Maximum browsing time: 90 minutes across all sources.
 - Per-source minimum: at least one targeted search per role type on every board before spending extra time on any one source.
-- Source priority: LinkedIn, Naukri, Foundit, Shine, Instahyre, Indeed, Cutshort, Wellfound, Hirist, and Glassdoor.
+- Source priority: LinkedIn, Naukri, Foundit, Shine, Hirist, and Indeed.
+- Search all six sources in parallel. Use one browser task space per source.
 - User time zone: Asia/Kolkata
 
 ## Where to save results

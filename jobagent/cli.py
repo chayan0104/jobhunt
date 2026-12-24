@@ -8,6 +8,8 @@ Email is only sent when you pass --send explicitly. Mock runs never write seen.j
 from __future__ import annotations
 
 import argparse
+import csv
+import hashlib
 import sys
 from collections import Counter
 from pathlib import Path
@@ -268,7 +270,9 @@ def cmd_run(args: argparse.Namespace, s: Settings) -> int:
     write_text(run_dir / "digest.html", html_doc)
 
     email_status = "not requested (add --send to email the digest)"
-    if args.send:
+    if args.send and not shortlist_rows:
+        email_status = "NOT sent: no shortlisted roles"
+    elif args.send:
         subject = f"[jobagent] {len(shortlist_rows)} shortlisted role(s) - run {run_id}"
         try:
             recipient = send_email(s.env, subject, html_doc, build_digest_text(run_id, shortlist_rows))
@@ -421,6 +425,45 @@ def cmd_failure(args: argparse.Namespace, s: Settings) -> int:
     return 0
 
 
+def cmd_email(args: argparse.Namespace, s: Settings) -> int:
+    run_dir = s.results_dir / args.run_id
+    pipeline_path = run_dir / "pipeline.csv"
+    digest_path = run_dir / "digest.html"
+    if not pipeline_path.is_file() or not digest_path.is_file():
+        _out(f"No saved digest found for run {args.run_id}.")
+        return 1
+
+    with pipeline_path.open("r", encoding="utf-8-sig", newline="") as fh:
+        rows = [row for row in csv.DictReader(fh) if row.get("decision") == "shortlist"]
+    if not rows:
+        _out(f"NOT sent: run {args.run_id} has no shortlisted roles.")
+        return 1
+
+    store = Store(s.seen_path)
+    if store.is_emailed(args.run_id):
+        _out(f"Already sent: run {args.run_id} was emailed previously.")
+        return 0
+    if not args.send:
+        _out(f"Email preview: {len(rows)} shortlisted role(s) from run {args.run_id}.")
+        _out("Add --send to email the saved digest.")
+        return 0
+
+    html_doc = digest_path.read_text(encoding="utf-8")
+    text_doc = build_digest_text(args.run_id, rows)
+    subject = f"[jobagent] {len(rows)} shortlisted role(s) - run {args.run_id}"
+    try:
+        recipient = send_email(s.env, subject, html_doc, text_doc)
+    except (MailError, ConfigError) as exc:
+        _out(f"NOT sent: {exc}")
+        return 1
+
+    digest_hash = hashlib.sha256(html_doc.encode("utf-8")).hexdigest()
+    store.record_emailed(args.run_id, recipient, digest_hash)
+    store.save()
+    _out(f"Saved digest sent to {recipient}.")
+    return 0
+
+
 def cmd_cleanup(args: argparse.Namespace, s: Settings) -> int:
     days = args.days if args.days is not None else int(s.get("cleanup.retention_days", 7))
     stale = find_stale_runs(s.root, days, keep=[args.keep] if args.keep else [])
@@ -477,6 +520,10 @@ def build_parser() -> argparse.ArgumentParser:
     fl.add_argument("--run-id")
     fl.add_argument("--send", action="store_true")
 
+    em = sub.add_parser("email", help="email a saved digest without rerunning the pipeline")
+    em.add_argument("--run-id", required=True, help="run id whose saved digest should be emailed")
+    em.add_argument("--send", action="store_true", help="send the saved digest")
+
     cl = sub.add_parser("cleanup", help="delete results/ and drafts/ folders older than N days")
     cl.add_argument("--days", type=int, help="default: cleanup.retention_days in config.yaml (7)")
     cl.add_argument("--dry-run", action="store_true", help="list what would be deleted")
@@ -493,6 +540,7 @@ HANDLERS = {
     "followup": cmd_followup,
     "stats": cmd_stats,
     "failure": cmd_failure,
+    "email": cmd_email,
     "cleanup": cmd_cleanup,
 }
 

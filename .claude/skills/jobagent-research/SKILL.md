@@ -1,6 +1,6 @@
 ---
 name: jobagent-research
-description: Browser research stage for jobagent. Searches signed-in job boards (LinkedIn, Naukri, Foundit, Shine, Instahyre, Indeed, Cutshort, Wellfound, Hirist, Glassdoor) for DevOps, SRE, platform and cloud-infrastructure roles posted in the last 2 days, then writes results/<run-id>/AI-Job-Hunt.csv. Use during /jobagent or when the user asks for a browser job search. Read-only: never applies, submits forms, uploads files, messages anyone, logs in, or solves CAPTCHAs.
+description: Browser research stage for jobagent. Searches LinkedIn, Naukri, Foundit, Shine, Hirist and Indeed in parallel for DevOps, SRE, platform and cloud-infrastructure roles posted in the last 2 days, then writes results/<run-id>/AI-Job-Hunt.csv. Use during /jobagent or when the user asks for a browser job search. Read-only: never applies, submits forms, uploads files, messages anyone, logs in, or solves CAPTCHAs.
 ---
 
 # jobagent-research (browser stage)
@@ -18,7 +18,7 @@ This skill produces the browser-sourced rows that `python -m jobagent run --brow
 3. NEVER type passwords, create accounts, or enter verification or 2FA codes.
 4. Login wall, CAPTCHA, Cloudflare or any verification check: stop on that board. Record it in `research-log.md` as `skipped: login required` or `skipped: verification required`, then move on. Do not try to solve it.
 5. Indeed: one attempt only. If a Cloudflare or CAPTCHA check appears, stop Indeed.
-6. If a board shows that the user has already applied to a role, record the row with Notes `Already applied`. The pipeline excludes it.
+6. If a board shows that the user has already applied to a role, skip it completely. Do not write it to the CSV.
 7. Do not drop a recent, relevant listing just because you did not open it. Keep it with Posted `Needs review`.
 8. Respect the 90-minute total budget. Stop early when it is reached and say so.
 9. Write only the two files in `results/<RUN_ID>/`. Do not write anywhere else.
@@ -26,11 +26,11 @@ This skill produces the browser-sourced rows that `python -m jobagent run --brow
 ## Workflow
 1. Run `python -m jobagent newrun`. It prints `RUN_ID` and creates `results/<RUN_ID>/`.
 2. Run `python -m jobagent boards` to refresh `search_links.md`. Read it.
-3. Open ONE ego(lite) Space per source, in this priority order:
-   LinkedIn, Naukri, Foundit, Shine, Instahyre, Indeed, Cutshort, Wellfound, Hirist, Glassdoor India.
-   Each board stays in its own Space so its sign-in is isolated. Cutshort, Wellfound, Hirist and Glassdoor: search only if the user is signed in there. If not, record `skipped: not signed in`.
-4. Pass 1, the per-source minimum: on every board, run every row marked `Minimum = yes` (one search per title family). Finish this pass on all boards before extra time goes to any one board.
-5. Pass 2, extra time: run the remaining rows in the same board order while the budget lasts.
+3. Open ONE ego(lite) Space per source and search all six sources in parallel:
+   LinkedIn, Naukri, Foundit, Shine, Hirist, Indeed.
+   Each board stays in its own Space so its sign-in is isolated. Issue six separate Bash tool calls in one parallel tool batch, one browser round per source. Do not use shell `&`; do not wait for one board before starting the next.
+4. Pass 1, the per-source minimum: on every board, run every row marked `Minimum = yes` (one search per title family). Run the minimum searches concurrently across boards.
+5. Pass 2, extra time: after the minimum pass, run remaining rows concurrently across boards while the budget lasts.
 6. For each search, inspect every listing posted within the window:
    - LinkedIn: the `past 2 days` filter is already in the link.
    - Naukri, Foundit, Shine: sort by freshest first. Stop paging once listings are older than 2 days.
@@ -42,8 +42,8 @@ This skill produces the browser-sourced rows that `python -m jobagent run --brow
    `Title,Company,Location,URL,Source,Posted,Notes`
    - Quote any field that contains a comma or a quote, and double the inner quotes.
    - Posted: `YYYY-MM-DD` when known. Otherwise `Needs review`. Relative text such as `2 days ago` is also accepted.
-   - Source: one of `LinkedIn`, `Naukri`, `Foundit`, `Shine`, `Instahyre`, `Indeed`, `Cutshort`, `Wellfound`, `Hirist`, `Glassdoor`.
-   - Notes: short. Examples: `JD: AWS EKS, Terraform, Jenkins; 4-8 yrs`, `Needs review`, `Already applied`.
+   - Source: one of `LinkedIn`, `Naukri`, `Foundit`, `Shine`, `Hirist`, `Indeed`.
+   - Notes: short. Examples: `JD: AWS EKS, Terraform, Jenkins; 4-8 yrs`, `Needs review`.
 9. Write `results/<RUN_ID>/research-log.md` with one section per board:
    - status: `done`, `partial`, or `skipped: <reason>`;
    - searches run, listings recorded, minutes spent;

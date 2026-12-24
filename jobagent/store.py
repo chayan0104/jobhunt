@@ -1,4 +1,4 @@
-"""seen.json: the dedupe index plus the explicit application tracker.
+"""seen.json: the dedupe index, explicit application tracker and sent-email log.
 
 - "seen" holds every ATS/browser listing fetched by the pipeline.
 - "applied" holds ONLY jobs the user explicitly marks with `python -m jobagent applied <id>`.
@@ -28,7 +28,7 @@ def _now_iso() -> str:
 class Store:
     def __init__(self, path: Optional[Path]):
         self.path = path
-        self.data: dict[str, Any] = {"version": 1, "seen": {}, "applied": {}}
+        self.data: dict[str, Any] = {"version": 1, "seen": {}, "applied": {}, "emailed": {}}
         self._index_cache: Optional[tuple[set[str], set[str], set[tuple[str, str]]]] = None
         if path is not None and path.is_file():
             raw = path.read_text(encoding="utf-8").strip() or "{}"
@@ -40,6 +40,7 @@ class Store:
                 ) from exc
             self.data["seen"] = loaded.get("seen") or {}
             self.data["applied"] = loaded.get("applied") or {}
+            self.data["emailed"] = loaded.get("emailed") or {}
 
     @property
     def seen(self) -> dict[str, Any]:
@@ -48,6 +49,10 @@ class Store:
     @property
     def applied(self) -> dict[str, Any]:
         return self.data["applied"]
+
+    @property
+    def emailed(self) -> dict[str, Any]:
+        return self.data["emailed"]
 
     # --- dedupe ----------------------------------------------------------
     def is_new(self, job: Job, run_id: str) -> bool:
@@ -126,6 +131,16 @@ class Store:
         entry["status"] = "applied"
         self._index_cache = None
         return record
+
+    def is_emailed(self, run_id: str) -> bool:
+        return run_id in self.emailed
+
+    def record_emailed(self, run_id: str, recipient: str, digest_hash: str) -> None:
+        self.emailed[run_id] = {
+            "sent_at": _now_iso(),
+            "recipient": recipient,
+            "digest_hash": digest_hash,
+        }
 
     def followups(self, days: int, today: Optional[date] = None) -> list[dict[str, Any]]:
         today = today or datetime.now(timezone.utc).date()

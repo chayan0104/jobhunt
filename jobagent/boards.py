@@ -23,24 +23,16 @@ BOARD_LABELS = {
     "naukri": "Naukri",
     "foundit": "Foundit",
     "shine": "Shine",
-    "instahyre": "Instahyre",
-    "indeed": "Indeed",
-    "cutshort": "Cutshort",
-    "wellfound": "Wellfound",
     "hirist": "Hirist",
-    "glassdoor": "Glassdoor India",
+    "indeed": "Indeed",
 }
 BOARD_NOTES = {
     "linkedin": "Signed in. Past 2 days (f_TPR). Remote and Hybrid preferred.",
     "naukri": "Signed in. Experience 4-8, freshest first.",
     "foundit": "Signed in. Experience 4-8, freshest first.",
     "shine": "Signed in. Experience 4-8, freshest first.",
-    "instahyre": "Signed in. Check matched opportunities first, then search by title in-site.",
+    "hirist": "Signed in. Search by title in-site.",
     "indeed": "Try ONCE. Skip the board if a Cloudflare or CAPTCHA check appears.",
-    "cutshort": "Optional. Search only if signed in.",
-    "wellfound": "Optional. Search only if signed in.",
-    "hirist": "Optional. Search only if signed in.",
-    "glassdoor": "Optional. Search only if signed in.",
 }
 DEFAULT_FAMILY_RULES = [
     ("devsecops", r"devsecops"),
@@ -120,18 +112,10 @@ def board_url(board: str, role: str, location: str, exp_min: int, exp_max: int) 
         return f"https://www.foundit.in/srp/results?query={qp}&experienceRanges={exp_min}~{exp_max}"
     if board == "shine":
         return f"https://www.shine.com/job-search/{slugify(role)}-jobs"
-    if board == "instahyre":
-        return "https://www.instahyre.com/search-jobs/"
     if board == "indeed":
         return f"https://in.indeed.com/jobs?q={qp}&l={quote_plus(location)}&fromage=2"
-    if board == "cutshort":
-        return "https://cutshort.io/jobs"
-    if board == "wellfound":
-        return f"https://wellfound.com/jobs?query={qp}"
     if board == "hirist":
         return f"https://www.hirist.tech/search/{qp}"
-    if board == "glassdoor":
-        return f"https://www.glassdoor.co.in/Job/jobs.htm?sc.keyword={qp}"
     raise ValueError(f"unknown board '{board}'")
 
 
@@ -152,8 +136,6 @@ def build_search_plan(
         if not signed_in:
             note = f"{note} Not marked signed in: search only if you are signed in."
         space = Space(letter=next(letters), board=board, label=BOARD_LABELS.get(board, board), note=note)
-        if board == "instahyre":
-            space.rows.append(SearchRow("matched", "(matched opportunities)", location, board_url(board, "", location, *exp), minimum=True, note="Check matched opportunities first"))
         seen_families: set[str] = set()
         for family, role in roles:
             space.rows.append(
@@ -163,7 +145,7 @@ def build_search_plan(
                     location=location,
                     url=board_url(board, role, location, *exp),
                     minimum=family not in seen_families,
-                    note="search by title in-site" if board in ("instahyre", "cutshort") else "",
+                    note="search by title in-site" if board == "hirist" else "",
                 )
             )
             seen_families.add(family)

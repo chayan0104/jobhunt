@@ -157,8 +157,8 @@ mock_out_dir: out/mock
 experience_filter: [4, 8]
 search:
   location: India
-  # Source priority. One ego(lite) Space per board, in this order.
-  board_order: [linkedin, naukri, foundit, shine, instahyre, indeed, cutshort, wellfound, hirist, glassdoor]
+  # One ego(lite) Space per board. Search these boards in parallel.
+  board_order: [linkedin, naukri, foundit, shine, hirist, indeed]
   # Maps role names (from preferences.md "Target roles" and profile.json target_titles) to families.
   family_rules:
     - {family: devsecops, pattern: 'devsecops'}
@@ -171,12 +171,8 @@ boards:
   naukri:    {signed_in: true}
   foundit:   {signed_in: true}
   shine:     {signed_in: true}
-  instahyre: {signed_in: true}
-  indeed:    {signed_in: true}    # preferences: try once, skip on Cloudflare/CAPTCHA
-  cutshort:  {signed_in: true}
-  wellfound: {signed_in: true}
   hirist:    {signed_in: true}
-  glassdoor: {signed_in: true}
+  indeed:    {signed_in: true}    # preferences: try once, skip on Cloudflare/CAPTCHA
 
 limits:
   max_age_days: 2

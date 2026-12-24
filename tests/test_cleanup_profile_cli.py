@@ -84,6 +84,33 @@ def test_live_run_without_network_still_writes_outputs(project, monkeypatch, cap
     assert "ATS error" in (run_dir / "summary.md").read_text(encoding="utf-8")
 
 
+def test_live_run_reuses_existing_browser_run_folder(project, monkeypatch):
+    import jobagent.cli as cli
+
+    run_dir = project / "results" / "20260110-090000"
+    run_dir.mkdir(parents=True)
+    (run_dir / "AI-Job-Hunt.csv").write_text(
+        "Title,Company,Location,URL,Source,Posted,Notes\n"
+        "DevOps Engineer,Acme,Bengaluru,https://example.test/acme,"
+        "LinkedIn,2026-01-10,AWS\n",
+        encoding="utf-8",
+    )
+    monkeypatch.setattr(cli, "fetch_all", lambda *a, **k: ([], []))
+    monkeypatch.setattr(cli, "today_utc", lambda: date(2026, 1, 10))
+
+    assert main([
+        "run",
+        "--browser-run",
+        "20260110-090000",
+        "--run-id",
+        "20260110-090000",
+    ]) == 0
+
+    assert (run_dir / "pipeline.csv").is_file()
+    assert (run_dir / "summary.md").is_file()
+    assert len(list((project / "results").iterdir())) == 1
+
+
 def test_live_run_records_all_non_rejected_fetched_jobs_in_seen(project, monkeypatch):
     import jobagent.cli as cli
 
@@ -152,6 +179,50 @@ def test_live_run_prunes_existing_rejected_entries(project, monkeypatch):
 
     seen = json.loads((project / "seen.json").read_text(encoding="utf-8"))["seen"]
     assert "old-rejected" not in seen
+
+
+def test_live_run_send_refuses_empty_shortlist(project, monkeypatch):
+    import jobagent.cli as cli
+
+    sent = []
+    monkeypatch.setattr(cli, "fetch_all", lambda *a, **k: ([], []))
+    monkeypatch.setattr(cli, "send_email", lambda *args: sent.append(args))
+
+    assert main(["run", "--run-id", "20260110-090000", "--send"]) == 0
+    assert sent == []
+
+
+def test_email_saved_digest_sends_once_and_refuses_empty(project, monkeypatch):
+    import jobagent.cli as cli
+
+    run_dir = project / "results" / "20260110-090000"
+    run_dir.mkdir(parents=True)
+    (run_dir / "digest.html").write_text("<p>digest</p>", encoding="utf-8")
+    (run_dir / "pipeline.csv").write_text(
+        "decision,score,title,company,location,posted,source,url,reasons,gaps,job_id,reject_reason,method\n"
+        "shortlist,7.1,DevOps Engineer,Acme,Pune,2026-01-10,greenhouse:acme,"
+        "https://example.test/1,fit,gaps,abc,,deterministic\n",
+        encoding="utf-8",
+    )
+    sent = []
+    monkeypatch.setattr(cli, "send_email", lambda *args: sent.append(args) or "me@example.test")
+
+    assert main(["email", "--run-id", "20260110-090000", "--send"]) == 0
+    assert len(sent) == 1
+    assert main(["email", "--run-id", "20260110-090000", "--send"]) == 0
+    assert len(sent) == 1
+
+    empty_dir = project / "results" / "20260110-090001"
+    empty_dir.mkdir()
+    (empty_dir / "digest.html").write_text("<p>empty</p>", encoding="utf-8")
+    (empty_dir / "pipeline.csv").write_text(
+        "decision,score,title,company,location,posted,source,url,reasons,gaps,job_id,reject_reason,method\n"
+        "below_threshold,5.0,QA Engineer,Acme,Pune,2026-01-10,greenhouse:acme,"
+        "https://example.test/2,fit,gaps,def,,deterministic\n",
+        encoding="utf-8",
+    )
+    assert main(["email", "--run-id", "20260110-090001", "--send"]) == 1
+    assert len(sent) == 1
 
 
 def test_applied_unknown_id_returns_error(project, capsys):

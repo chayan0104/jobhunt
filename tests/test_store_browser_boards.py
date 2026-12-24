@@ -129,4 +129,8 @@ def test_generate_search_links_writes_file(project):
     text = path.read_text(encoding="utf-8")
     assert path.name == "search_links.md"
     assert "f_TPR=r172800" in text and "Space A - LinkedIn" in text and "| yes |" in text
-    assert [sp.board for sp in spaces][:2] == ["linkedin", "naukri"]
+    assert [sp.board for sp in spaces] == ["linkedin", "naukri", "foundit", "shine", "hirist", "indeed"]
+    assert "Instahyre" not in text
+    assert "Cutshort" not in text
+    assert "Wellfound" not in text
+    assert "Glassdoor" not in text

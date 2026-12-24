@@ -36,19 +36,24 @@ Use the working command consistently for every pipeline invocation in this run.
 - Otherwise run Step 1 first.
 
 ## Step 1 - Browser research (the `jobagent-research` skill)
+Do not launch a background task or subagent for browser research. Run the browser stage in the current session and wait for it to finish before Step 2.
+
 1. Run `ego-browser skill` as a separate Bash tool call.
 2. If that command succeeds, read `.claude/skills/jobagent-research/SKILL.md` and follow it exactly. Use the ego-browser CLI from the skill guide; do not require a browser MCP tool or a Skill tool.
 3. If `ego-browser skill` fails because `ego-browser` is missing, continue with an ATS-only run in Step 2 and say so clearly in your summary.
 4. If the browser stage fails after ego-browser is available, do not stop. Continue with ATS-only and report the browser error.
 
 The browser stage creates `results/<RUN_ID>/AI-Job-Hunt.csv` and `results/<RUN_ID>/research-log.md`, and returns the `RUN_ID`.
+After the browser stage, verify that `results/<RUN_ID>/AI-Job-Hunt.csv` exists. If the browser stage did not return a RUN_ID, find the newest `results/*/AI-Job-Hunt.csv` folder and use that folder name as `BROWSER_RUN_ID`.
+Do not proceed to Step 2 without a verified browser CSV unless the browser stage failed.
 
 ## Step 2 - Pipeline (deterministic scorer by default)
-Run:
+Run the resolved Python command:
 ```
-python -m jobagent run --browser-run <RUN_ID>
+<PYTHON> -m jobagent run --browser-run <BROWSER_RUN_ID> --run-id <BROWSER_RUN_ID>
 ```
-- Use `--browser-run <RUN_ID>` only if Step 1 wrote the CSV. Otherwise run `python -m jobagent run`.
+- If Step 1 produced a verified browser CSV, always use both `--browser-run <BROWSER_RUN_ID>` and `--run-id <BROWSER_RUN_ID>`. The pipeline output must reuse the browser run folder.
+- If Step 1 failed, run `<PYTHON> -m jobagent run` for ATS-only.
 - Add `--scorer llm` only if `$ARGUMENTS` contains `--scorer llm`.
 - Add `--send` only if `$ARGUMENTS` contains `--send`.
 
@@ -65,7 +70,7 @@ The pipeline runs these stages: fetch (ATS boards + browser CSV), dedupe, prefil
    - `out/digest.html` (open it in a browser);
    - `drafts/<RUN_ID>/<job_id>.md` (application kits: cover note, tailored bullets, gaps, outreach draft you send yourself);
    - `results/<RUN_ID>/pipeline.csv` (every job and its decision).
-4. If `--send` was NOT in `$ARGUMENTS` and the shortlist is not empty, ask once: "Email this digest to MAIL_TO? (yes/no)". Only on an explicit yes, run `python -m jobagent run --browser-run <RUN_ID> --send`.
+4. If `--send` was NOT in `$ARGUMENTS` and the shortlist is not empty, ask once: "Email this digest to MAIL_TO? (yes/no)". Only on an explicit yes, run `python -m jobagent email --run-id <PIPELINE_RUN_ID> --send`. Never rerun the pipeline to send an existing digest.
 
 ## On-demand commands (only when the user asks)
 - `python -m jobagent boards`: refresh `search_links.md`.
