@@ -505,6 +505,11 @@ def build_parser() -> argparse.ArgumentParser:
     r.add_argument("--send", action="store_true", help="email the digest (needs SMTP settings in .env)")
     r.add_argument("--browser-run", metavar="RUN_ID", help="merge results/<RUN_ID>/AI-Job-Hunt.csv")
     r.add_argument("--board-search", action="store_true", help="run code-only browser search across six boards")
+    r.add_argument(
+        "--code-only",
+        action="store_true",
+        help="use only keyless ATS adapters; skip browser research",
+    )
     r.add_argument("--run-id", help="explicit run id (default: new timestamp)")
     r.add_argument("--no-ats", action="store_true", help="skip ATS boards; use the browser CSV only")
 

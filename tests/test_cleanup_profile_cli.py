@@ -94,6 +94,15 @@ def test_live_run_without_network_still_writes_outputs(project, monkeypatch, cap
     assert "ATS error" in (run_dir / "summary.md").read_text(encoding="utf-8")
 
 
+def test_code_only_run_accepts_compatibility_flag(project, monkeypatch):
+    import jobagent.cli as cli
+
+    monkeypatch.setattr(cli, "fetch_all", lambda *a, **k: ([], []))
+
+    assert main(["run", "--code-only", "--run-id", "20260110-090000"]) == 0
+    assert (project / "results" / "20260110-090000" / "summary.md").is_file()
+
+
 def test_live_run_reuses_existing_browser_run_folder(project, monkeypatch):
     import jobagent.cli as cli
 

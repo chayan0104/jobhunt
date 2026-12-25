@@ -94,6 +94,7 @@ All commands run from the project root.
 | Command | Purpose |
 |---|---|
 | `python -m jobagent run` | Daily pipeline: ATS boards only, deterministic scorer. |
+| `python -m jobagent run --code-only` | ATS-only compatibility mode; skips browser research. |
 | `/jobagent --board-search` | Run project-controlled browser automation across LinkedIn, Naukri, Foundit, Shine, Hirist and Indeed. |
 | `/jobagent --code-only` | Skip browser research and use only the project's keyless public ATS adapters. |
 | `python -m jobagent run --browser-run <RUN_ID>` | Also merge `results/<RUN_ID>/AI-Job-Hunt.csv`. |
