@@ -159,7 +159,7 @@ drafts_dir: drafts
 mock_out_dir: out/mock
 
 # --- search plan (search_links.md, python -m jobagent boards) -------------------
-experience_filter: [4, 8]
+experience_filter: [3, 6]
 search:
   location: India
   # One ego(lite) Space per board. Search these boards in parallel.

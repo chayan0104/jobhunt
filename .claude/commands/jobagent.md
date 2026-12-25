@@ -67,8 +67,9 @@ boards, and it skips login/CAPTCHA pages without attempting to solve them.
 3. Point to the files:
    - `out/digest.html` (open it in a browser);
    - `drafts/<RUN_ID>/<job_id>.md` (application kits: cover note, tailored bullets, gaps, outreach draft you send yourself);
-   - `results/<RUN_ID>/pipeline.csv` (every job and its decision).
-4. If `--send` was NOT in `$ARGUMENTS` and the shortlist is not empty, ask once: "Email this digest to MAIL_TO? (yes/no)". Only on an explicit yes, run `python -m jobagent email --run-id <PIPELINE_RUN_ID> --send`. Never rerun the pipeline to send an existing digest.
+   - `results/<RUN_ID>/pipeline.csv` (every job and its decision);
+   - `results/<RUN_ID>/AI-Job-Hunt.csv` (full job board fetch with links).
+4. If `--send` was NOT in `$ARGUMENTS` and the shortlist is not empty, by default share the digest with /jobhunt (open `out/digest.html` in browser). The email also includes `AI-Job-Hunt.csv` and `pipeline.csv` as attachments. Only if the user explicitly wants to email, respond with `yes` and run `python -m jobagent email --run-id <PIPELINE_RUN_ID> --send`. Never rerun the pipeline to send an existing digest.
 
 ## On-demand commands (only when the user asks)
 - `python -m jobagent boards`: refresh `search_links.md`.
