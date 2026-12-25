@@ -51,6 +51,17 @@ def test_rejects_stale_posting(filters, today):
     assert not verdict.keep and "stale" in verdict.reason
 
 
+def test_rejects_requirement_above_candidate_experience(filters, today):
+    job = make(today, description="Minimum Qualifications: 7+ years of SRE experience.")
+    verdict = Prefilter(filters, today, candidate_years=5).check(job)
+    assert not verdict.keep and "asks 7+ years" in verdict.reason
+
+
+def test_keeps_requirement_within_candidate_experience(filters, today):
+    job = make(today, description="Minimum Qualifications: 4-8 years of DevOps experience.")
+    assert Prefilter(filters, today, candidate_years=5).check(job).keep
+
+
 def test_undated_is_kept_as_needs_review(filters, today):
     verdict = Prefilter(filters, today).check(make(today, posted=None))
     assert verdict.keep and verdict.needs_review

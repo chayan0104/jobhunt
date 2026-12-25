@@ -23,6 +23,14 @@ FOREIGN_RE = re.compile(
 )
 GCP_RE = re.compile(r"\bgcp\b|google cloud|\bgke\b|bigquery|cloud run|vertex ai", re.I)
 AWS_RE = re.compile(r"\baws\b|amazon web services|\beks\b|\bec2\b|cloudformation", re.I)
+_YEARS_RE = re.compile(r"(\d{1,2})\s*\+?\s*(?:-|to|–)?\s*(?:\d{1,2})?\s*\+?\s*years?", re.I)
+
+
+def required_years(text: str) -> int | None:
+    """Return the lowest experience requirement in text."""
+    nums = [int(match.group(1)) for match in _YEARS_RE.finditer(text or "")]
+    nums = [n for n in nums if 0 < n <= 30]
+    return min(nums) if nums else None
 
 
 @dataclass(frozen=True)
@@ -33,7 +41,12 @@ class Verdict:
 
 
 class Prefilter:
-    def __init__(self, filters: dict[str, Any], today: date):
+    def __init__(
+        self,
+        filters: dict[str, Any],
+        today: date,
+        candidate_years: int | None = None,
+    ):
         self.today = today
         self.include = [re.compile(p, re.I) for p in filters.get("include_titles", []) or []]
         self.exclude = [re.compile(p, re.I) for p in filters.get("exclude_titles", []) or []]
@@ -44,6 +57,7 @@ class Prefilter:
         self.allow_remote = bool(filters.get("allow_remote", True))
         self.max_age_days = int(filters.get("max_age_days", 2))
         self.exclude_gcp = bool(filters.get("exclude_gcp_without_aws", True))
+        self.candidate_years = candidate_years
 
     def check(self, job: Job) -> Verdict:
         title = job.title
@@ -77,6 +91,14 @@ class Prefilter:
             if age > self.max_age_days:
                 return Verdict(False, f"stale: posted {age} days ago (window {self.max_age_days})")
 
+        if self.candidate_years is not None:
+            years = required_years(f"{job.title} {job.description}")
+            if years is not None and years > self.candidate_years:
+                return Verdict(
+                    False,
+                    f"experience: asks {years}+ years (candidate has {self.candidate_years})",
+                )
+
         if self.exclude_gcp:
             text = f"{title} {job.description}"
             if GCP_RE.search(text) and not AWS_RE.search(text):
@@ -86,9 +108,12 @@ class Prefilter:
 
 
 def apply_prefilter(
-    jobs: list[Job], filters: dict[str, Any], today: date
+    jobs: list[Job],
+    filters: dict[str, Any],
+    today: date,
+    candidate_years: int | None = None,
 ) -> tuple[list[Job], list[tuple[Job, str]]]:
-    checker = Prefilter(filters, today)
+    checker = Prefilter(filters, today, candidate_years=candidate_years)
     kept: list[Job] = []
     rejected: list[tuple[Job, str]] = []
     for job in jobs:

@@ -94,12 +94,34 @@ def test_live_run_without_network_still_writes_outputs(project, monkeypatch, cap
     assert "ATS error" in (run_dir / "summary.md").read_text(encoding="utf-8")
 
 
-def test_code_only_run_accepts_compatibility_flag(project, monkeypatch):
+def test_code_only_run_skips_auto_included_browser_csv(project, monkeypatch):
     import jobagent.cli as cli
+    import jobagent.browser_search as browser_search
 
     monkeypatch.setattr(cli, "fetch_all", lambda *a, **k: ([], []))
+    monkeypatch.setattr(
+        cli,
+        "read_browser_csv",
+        lambda *a, **k: pytest.fail("code-only run must not read a browser CSV"),
+    )
+    monkeypatch.setattr(
+        browser_search,
+        "run_board_search",
+        lambda *a, **k: pytest.fail("code-only run must not run browser search"),
+    )
+    config = (project / "config.yaml").read_text(encoding="utf-8")
+    config = config.replace("auto_include_latest: false", "auto_include_latest: true")
+    (project / "config.yaml").write_text(config, encoding="utf-8")
+    latest = project / "results" / "20260110-090000"
+    latest.mkdir(parents=True)
+    (latest / "AI-Job-Hunt.csv").write_text(
+        "Title,Company,Location,URL,Source,Posted,Notes\n",
+        encoding="utf-8",
+    )
 
-    assert main(["run", "--code-only", "--run-id", "20260110-090000"]) == 0
+    assert main(
+        ["run", "--code-only", "--board-search", "--run-id", "20260110-090000"]
+    ) == 0
     assert (project / "results" / "20260110-090000" / "summary.md").is_file()
 
 

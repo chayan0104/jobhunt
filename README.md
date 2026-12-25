@@ -3,14 +3,14 @@
 A personal, **keyless** job-search pipeline that runs through **Claude Code**.
 It finds, filters, ranks and emails jobs. It **never** applies, submits forms, uploads your CV, messages employers, or solves CAPTCHAs.
 
-You type `/jobagent` in Claude Code. Claude runs the browser research on your signed-in job boards, then the Python pipeline, then shows you the shortlist and asks whether to email it.
+You type `/jobagent` in Claude Code. Claude runs deterministic browser automation, then the Python pipeline, then shows you the shortlist and asks whether to email it.
 
 ## How it works
 
 ```
 /jobagent
-  1. jobagent-research skill  -> browser search (signed-in boards) -> results/<run-id>/AI-Job-Hunt.csv
-  2. python -m jobagent run   -> ATS boards + browser CSV -> dedupe -> prefilter -> score -> draft -> digest
+  1. python -m jobagent run --board-search -> browser search + ATS fetch
+  2. dedupe -> prefilter -> score -> draft -> digest
   3. Claude presents the shortlist in chat and asks: email it? (only then: --send)
 ```
 
@@ -58,8 +58,8 @@ Run `python -m jobagent boards` after editing `preferences.md` or `profile.json`
 Open the project folder in Claude Code, then:
 
 ```
-/jobagent                 # full run: browser research + pipeline + interactive results
-/jobagent --board-search  # deterministic browser automation for six boards; no LLM browsing
+/jobagent                 # deterministic browser automation + pipeline + interactive results
+/jobagent --board-search  # explicit alias for the default browser search
 /jobagent --code-only     # code-only ATS search; no browser/LLM job search
 /jobagent --mock          # offline dry run with bundled fixtures (no browser, no network)
 /jobagent --scorer llm    # use an LLM for screening (needs a key in .env)
@@ -77,8 +77,8 @@ py -3.11 -m venv .venv
 ```
 
 Claude will:
-1. run the `jobagent-research` skill. It opens one signed-in browser Space per board and searches LinkedIn, Naukri, Foundit, Shine, Hirist, and Indeed in parallel. It does one search per title family per board first, then uses extra time. It skips login walls, verification checks, and already-applied listings.
-2. run `python -m jobagent run --browser-run <RUN_ID>`;
+1. run `python -m jobagent run --board-search`, which uses deterministic project-controlled automation across LinkedIn, Naukri, Foundit, Shine, Hirist and Indeed;
+2. merge those browser rows with the ATS results and complete the pipeline;
 3. show you the funnel, the shortlist table (score, role, company, link, why, gaps), "Needs review" items and skipped boards;
 4. ask once: "Email this digest?" Email is sent only on your explicit yes.
 

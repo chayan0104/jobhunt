@@ -18,7 +18,7 @@ from datetime import date
 from typing import Any, Optional
 
 from jobagent.fetch import Job
-from jobagent.prefilter import INDIA_RE, REMOTE_RE
+from jobagent.prefilter import INDIA_RE, REMOTE_RE, required_years
 
 DEFAULT_WEIGHTS = {
     "title": 0.20,
@@ -77,7 +77,6 @@ PREFERRED_CITY_RE = re.compile(
     r"gurugram|gurgaon|noida|delhi|new delhi|ncr)\b",
     re.I,
 )
-_YEARS_RE = re.compile(r"(\d{1,2})\s*\+?\s*(?:-|to|–)?\s*(?:\d{1,2})?\s*\+?\s*years?", re.I)
 _STOP = {"the", "and", "of", "for", "a", "an", "to", "in", "with", "at"}
 
 
@@ -88,13 +87,6 @@ class MatchResult:
     reasons: list[str] = field(default_factory=list)
     gaps: list[str] = field(default_factory=list)
     matched: list[str] = field(default_factory=list)
-
-
-def required_years(text: str) -> Optional[int]:
-    """Lowest number of years the posting asks for, e.g. '4-8 years' -> 4, '10+ years' -> 10."""
-    nums = [int(m.group(1)) for m in _YEARS_RE.finditer(text or "")]
-    nums = [n for n in nums if 0 < n <= 30]
-    return min(nums) if nums else None
 
 
 def _tokens(text: str) -> set[str]:
@@ -117,19 +109,17 @@ def _title_score(title: str, targets: list[str]) -> tuple[float, str]:
     return 3.0, "title only loosely related to your targets"
 
 
-def _seniority_score(text: str) -> tuple[float, str]:
+def _seniority_score(text: str, candidate_years: int) -> tuple[float, str]:
     if MANAGER_RE.search(text):
         return 3.0, "management language present (you want IC roles)"
     years = required_years(text)
     if years is None:
         return 7.0, "no explicit experience requirement"
-    if years < 4:
-        return 8.0, f"asks {years}+ years (below your band)"
-    if years <= 8:
-        return 10.0, f"asks {years}+ years (inside your 4-8 band)"
-    if years <= 10:
-        return 6.0, f"asks {years}+ years (above your band)"
-    return 2.0, f"asks {years}+ years (well above your band)"
+    if years <= candidate_years:
+        return 10.0, f"asks {years}+ years (within your {candidate_years}-year experience)"
+    if years <= candidate_years + 2:
+        return 6.0, f"asks {years}+ years (above your {candidate_years}-year experience)"
+    return 2.0, f"asks {years}+ years (well above your {candidate_years}-year experience)"
 
 
 def _location_score(job: Job) -> tuple[float, str]:
@@ -177,7 +167,8 @@ def score_job(
     if matched:
         reasons.append("stack: " + ", ".join(matched[:6]))
 
-    s_score, s_reason = _seniority_score(text)
+    candidate_years = int(profile.get("years_experience") or 5)
+    s_score, s_reason = _seniority_score(text, candidate_years)
     dims["seniority"] = s_score
     reasons.append(s_reason)
 
@@ -211,8 +202,10 @@ def score_job(
         if pat.search(text) and not pat.search(profile_text):
             gaps.append(f"JD mentions {name}, not in your profile")
     years = required_years(text)
-    if years and years > 8:
-        gaps.append(f"asks {years}+ years (your band is 4-8)")
+    if years and years > candidate_years:
+        gaps.append(
+            f"asks {years}+ years (your experience is {candidate_years} years)"
+        )
 
     score = round(max(0.0, min(10.0, total - penalty)), 1)
     return MatchResult(

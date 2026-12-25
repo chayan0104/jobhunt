@@ -36,34 +36,19 @@ Use the working command consistently for every pipeline invocation in this run.
 
 ## Step 0 - Choose the mode
 
-- If the supplied arguments contain `--mock`: skip Step 1, run the resolved Python command with `-m jobagent run --mock` in Step 2 (no `--browser-run`), then go to Step 3.
-- If the supplied arguments contain `--board-search`: skip Step 1 and run `<PYTHON> -m jobagent run --board-search` in Step 2.
-- If the supplied arguments contain `--code-only`: skip Step 1 and run the code-only pipeline in Step 2.
-- Otherwise run Step 1 first.
+- If the supplied arguments contain `--mock`, run the mock pipeline in Step 1.
+- If the supplied arguments contain `--code-only`, run the code-only pipeline in Step 1.
+- Otherwise use the project-controlled browser search in Step 1. This is the default and is the reliable completion path.
 
-## Step 1 - Browser research (the `jobagent-research` skill)
-
-Do not launch a background task or subagent for browser research. Run the browser stage in the current session and wait for it to finish before Step 2.
-
-1. Run `ego-browser skill` as a separate terminal tool call.
-2. If that command succeeds, read `.claude/skills/jobagent-research/SKILL.md` and follow it exactly. Use the ego-browser CLI from the skill guide; do not require a browser MCP tool or a Skill tool.
-3. If `ego-browser skill` fails because `ego-browser` is missing, continue with an ATS-only run in Step 2 and say so clearly in your summary.
-4. If the browser stage fails after ego-browser is available, do not stop. Continue with ATS-only and report the browser error.
-
-The browser stage creates `results/<RUN_ID>/AI-Job-Hunt.csv` and `results/<RUN_ID>/research-log.md`, and returns the `RUN_ID`.
-After the browser stage, verify that `results/<RUN_ID>/AI-Job-Hunt.csv` exists. If the browser stage did not return a RUN_ID, find the newest `results/*/AI-Job-Hunt.csv` folder and use that folder name as `BROWSER_RUN_ID`.
-Do not proceed to Step 2 without a verified browser CSV unless the browser stage failed.
-
-## Step 2 - Pipeline (deterministic scorer by default)
+## Step 1 - Pipeline (deterministic scorer by default)
 
 Run the resolved Python command:
+- If the supplied arguments contain `--mock`, run `<PYTHON> -m jobagent run --mock`.
+- If the supplied arguments contain `--code-only`, run `<PYTHON> -m jobagent run --code-only`.
+- Otherwise run `<PYTHON> -m jobagent run --board-search`.
 
-```
-<PYTHON> -m jobagent run --browser-run <BROWSER_RUN_ID> --run-id <BROWSER_RUN_ID>
-```
-
-- If Step 1 produced a verified browser CSV, always use both `--browser-run <BROWSER_RUN_ID>` and `--run-id <BROWSER_RUN_ID>`. The pipeline output must reuse the browser run folder.
-- If Step 1 failed or the supplied arguments contain `--code-only`, run `<PYTHON> -m jobagent run` for code-only ATS search.
+- `--board-search` runs project-controlled browser automation across the six boards, then merges those rows with ATS results.
+- `--code-only` uses only keyless public ATS adapters and skips browser research.
 - Add `--scorer llm` only if the supplied arguments contain `--scorer llm`.
 - Add `--send` only if the supplied arguments contain `--send`.
 
@@ -77,7 +62,7 @@ an LLM for job-board search. LLM scoring remains optional with `--scorer llm`.
 Foundit, Shine, Hirist and Indeed. It does not ask an LLM to browse or interpret the
 boards, and it skips login/CAPTCHA pages without attempting to solve them.
 
-## Step 3 - Present results interactively
+## Step 2 - Present results interactively
 
 1. Read `results/<RUN_ID>/summary.md` (for `--mock`, read the newest `results/mock-*/summary.md`).
 2. In chat, show:

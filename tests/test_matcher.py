@@ -6,6 +6,7 @@ PROFILE = {
     "core_skills": ["AWS", "AWS EKS", "Kubernetes", "Terraform/IaC", "Jenkins", "Linux/RHEL"],
     "domains": ["BFSI", "DevOps"],
     "notable_projects": ["Deployed services on AWS EKS using Helm"],
+    "years_experience": 5,
     "target_titles": ["DevOps Engineer", "Senior DevOps Engineer", "Site Reliability Engineer"],
 }
 
@@ -52,6 +53,20 @@ def test_required_years_takes_lowest_ask():
     assert required_years("requires 4-8 years of experience") == 4
     assert required_years("10+ years in infrastructure") == 10
     assert required_years("no experience stated") is None
+
+
+def test_seniority_uses_candidate_experience():
+    job = Job(
+        title="Senior Site Reliability Engineer",
+        company="Cisco",
+        location="Bengaluru",
+        url="u7",
+        source="linkedin",
+        description="Minimum Qualifications: 7+ years of SRE experience.",
+    )
+    result = score_job(job, PROFILE)
+    assert result.dims["seniority"] == 6.0
+    assert "asks 7+ years" in result.gaps[0]
 
 
 def test_scores_stay_in_range():

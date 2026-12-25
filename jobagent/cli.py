@@ -117,8 +117,8 @@ def cmd_run(args: argparse.Namespace, s: Settings) -> int:
     profile = load_profile(s)
     errors: list[str] = []
     browser: dict[str, Any] = {"file": "", "rows": 0, "skipped": 0}
-    csv_path = None if mock else _browser_csv_for_run(args, s)
-    if not mock and args.board_search:
+    csv_path = None if mock or args.code_only else _browser_csv_for_run(args, s)
+    if not mock and args.board_search and not args.code_only:
         from jobagent.browser_search import run_board_search
 
         search_run_id, csv_path = run_board_search(s, today)
@@ -159,7 +159,12 @@ def cmd_run(args: argparse.Namespace, s: Settings) -> int:
     n_fetched = len(fetched)
     # 2. dedupe + prefilter
     unique, dup_pairs = dedupe(fetched)
-    kept, rejected = apply_prefilter(unique, filters, today)
+    kept, rejected = apply_prefilter(
+        unique,
+        filters,
+        today,
+        candidate_years=int(profile.get("years_experience") or 0) or None,
+    )
     _out(f"[prefilter] {len(unique)} unique -> {len(kept)} kept, {len(rejected)} rejected")
 
     store = Store(None if mock else s.seen_path)
