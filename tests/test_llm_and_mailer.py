@@ -1,5 +1,6 @@
 import json
 import smtplib
+from types import SimpleNamespace
 
 import pytest
 
@@ -8,7 +9,7 @@ from jobagent.fetch import Job
 from jobagent.llm import ScreenResult, parse_json_array, screen_with_llm
 from jobagent.mailer import MailError, send_email, smtp_settings
 from jobagent.matcher import MatchResult
-from jobagent.providers import LLMError, build_provider
+from jobagent.providers import LLMError, OpenAICompatProvider, build_provider
 
 
 class FakeProvider:
@@ -61,6 +62,32 @@ def test_build_provider_none_without_keys():
 def test_build_provider_requires_key_when_named():
     with pytest.raises(LLMError):
         build_provider({"LLM_PROVIDER": "anthropic"})
+
+
+def test_openai_compat_retries_429_with_retry_after(monkeypatch):
+    responses = [
+        SimpleNamespace(status_code=429, headers={"Retry-After": "4"}, text="slow down"),
+        SimpleNamespace(status_code=200, headers={}, text="", json=lambda: {
+            "choices": [{"message": {"content": "ok"}}]
+        }),
+    ]
+    sleeps = []
+    monkeypatch.setattr("jobagent.providers.requests.post", lambda *args, **kwargs: responses.pop(0))
+    monkeypatch.setattr("jobagent.providers.time.sleep", sleeps.append)
+
+    provider = OpenAICompatProvider(
+        "openai",
+        "https://api.test/v1",
+        "key",
+        "model",
+        timeout=10,
+        max_retries=1,
+        retry_base_seconds=2,
+        retry_max_seconds=30,
+    )
+
+    assert provider.complete("system", "user") == "ok"
+    assert sleeps == [4]
 
 
 def test_smtp_settings_reports_missing_values():

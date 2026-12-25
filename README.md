@@ -59,6 +59,8 @@ Open the project folder in Claude Code, then:
 
 ```
 /jobagent                 # full run: browser research + pipeline + interactive results
+/jobagent --board-search  # deterministic browser automation for six boards; no LLM browsing
+/jobagent --code-only     # code-only ATS search; no browser/LLM job search
 /jobagent --mock          # offline dry run with bundled fixtures (no browser, no network)
 /jobagent --scorer llm    # use an LLM for screening (needs a key in .env)
 /jobagent --send          # also email the digest once the run finishes
@@ -92,6 +94,8 @@ All commands run from the project root.
 | Command | Purpose |
 |---|---|
 | `python -m jobagent run` | Daily pipeline: ATS boards only, deterministic scorer. |
+| `/jobagent --board-search` | Run project-controlled browser automation across LinkedIn, Naukri, Foundit, Shine, Hirist and Indeed. |
+| `/jobagent --code-only` | Skip browser research and use only the project's keyless public ATS adapters. |
 | `python -m jobagent run --browser-run <RUN_ID>` | Also merge `results/<RUN_ID>/AI-Job-Hunt.csv`. |
 | `python -m jobagent run --mock` | Offline dry run with fixtures. Never writes `seen.json`. |
 | `python -m jobagent run --scorer llm` | LLM batch screen (falls back to deterministic if the LLM fails). |
@@ -106,6 +110,19 @@ All commands run from the project root.
 | `python -m jobagent stats` | Tracker summary. |
 | `python -m jobagent failure --note "..."` | Preview a FAILED notice. Add `--send` to email it. |
 | `python -m jobagent cleanup --days 7 [--dry-run] [--keep <RUN_ID>]` | Delete old `results/` and `drafts/` folders. |
+
+`--board-search` requires `ego-browser` on PATH. It uses deterministic DOM extraction,
+not an LLM, and records a per-board status. A board is skipped when login or
+verification is required; Naukri is currently skipped when its public API returns
+reCAPTCHA. The project never attempts to solve CAPTCHA or verification.
+
+`--scorer llm` uses the configured provider for batch screening. Provider calls retry
+HTTP 429/5xx responses and timeouts with exponential backoff, honoring `Retry-After`
+when present. Tune the retry and timeout values in `config.yaml`.
+
+LLM application drafts are opt-in because each shortlist item is a separate call.
+Keep `draft_with_llm: false` for fast deterministic drafts, or set it to `true` when
+you want one LLM draft per shortlisted role.
 
 Job ids are shown in `pipeline.csv` and in the digest run output.
 

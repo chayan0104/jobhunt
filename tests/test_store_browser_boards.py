@@ -4,6 +4,7 @@ from datetime import date
 import pytest
 
 from jobagent.boards import collect_roles, family_for, generate_search_links, parse_target_roles
+from jobagent.browser_search import _search_url
 from jobagent.browser_source import latest_browser_csv, parse_posted, read_browser_csv
 from jobagent.config import load_settings
 from jobagent.fetch import Job
@@ -134,3 +135,18 @@ def test_generate_search_links_writes_file(project):
     assert "Cutshort" not in text
     assert "Wellfound" not in text
     assert "Glassdoor" not in text
+
+
+def test_board_search_uses_linkedin_guest_endpoint():
+    url = _search_url(
+        "linkedin",
+        "https://www.linkedin.com/jobs/search/?keywords=DevOps%20Engineer&location=India&f_TPR=r172800",
+    )
+    assert "jobs-guest/jobs/api/seeMoreJobPostings/search" in url
+    assert "keywords=DevOps+Engineer" in url
+    assert "start=0" in url
+
+
+def test_board_search_keeps_other_board_urls():
+    url = "https://www.naukri.com/devops-engineer-jobs?experience=4"
+    assert _search_url("naukri", url) == url

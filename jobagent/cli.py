@@ -118,6 +118,11 @@ def cmd_run(args: argparse.Namespace, s: Settings) -> int:
     errors: list[str] = []
     browser: dict[str, Any] = {"file": "", "rows": 0, "skipped": 0}
     csv_path = None if mock else _browser_csv_for_run(args, s)
+    if not mock and args.board_search:
+        from jobagent.browser_search import run_board_search
+
+        search_run_id, csv_path = run_board_search(s, today)
+        args.run_id = search_run_id
     run_id = _run_id_for(args, s, mock, csv_path)
     run_dir = s.results_dir / run_id
     drafts_dir = s.drafts_dir / run_id
@@ -178,7 +183,7 @@ def cmd_run(args: argparse.Namespace, s: Settings) -> int:
     screen: dict[str, ScreenResult] = {}
     if args.scorer == "llm":
         try:
-            provider = build_provider(s.env)
+            provider = build_provider(s.env, config=s.config)
         except LLMError as exc:
             warnings.append(f"LLM unusable ({exc}); used the deterministic scorer.")
         if provider is None and not warnings:
@@ -244,7 +249,8 @@ def cmd_run(args: argparse.Namespace, s: Settings) -> int:
     jd_chars = int(s.get("draft_jd_chars", 6000))
     for job, _row_data in shortlist:
         match = matches[job.job_id]
-        kit = llm_kit(job, match, profile, provider, jd_chars) if provider else deterministic_kit(job, match, profile, jd_chars)
+        draft_provider = provider if bool(s.get("draft_with_llm", False)) else None
+        kit = llm_kit(job, match, profile, draft_provider, jd_chars)
         write_text(drafts_dir / f"{job.job_id}.md", kit)
     _out(f"[draft] {len(shortlist)} application kit(s) -> {drafts_dir}")
 
@@ -498,6 +504,7 @@ def build_parser() -> argparse.ArgumentParser:
     r.add_argument("--scorer", choices=["deterministic", "llm"], default="deterministic")
     r.add_argument("--send", action="store_true", help="email the digest (needs SMTP settings in .env)")
     r.add_argument("--browser-run", metavar="RUN_ID", help="merge results/<RUN_ID>/AI-Job-Hunt.csv")
+    r.add_argument("--board-search", action="store_true", help="run code-only browser search across six boards")
     r.add_argument("--run-id", help="explicit run id (default: new timestamp)")
     r.add_argument("--no-ats", action="store_true", help="skip ATS boards; use the browser CSV only")
 

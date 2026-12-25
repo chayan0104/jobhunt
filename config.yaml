@@ -133,10 +133,15 @@ scoring:
 
 # --- optional LLM stages (only used with --scorer llm) -------------------------
 screen_batch_size: 12     # jobs per LLM call
-screen_retries: 1
+screen_retries: 0         # provider retries handle 429/5xx/timeouts; 1 adds a full second pass
 screen_fallback: true     # missing or failed LLM items fall back to the deterministic score
 screen_jd_chars: 1500     # JD excerpt sent for screening
+draft_with_llm: false     # false = fast deterministic drafts; true = one LLM call per shortlist
 draft_jd_chars: 6000      # JD text sent when drafting application kits
+llm_timeout_seconds: 60
+llm_max_retries: 1       # provider retries for 429/5xx and timeouts
+llm_retry_base_seconds: 2
+llm_retry_max_seconds: 30
 score_threshold: 6.0      # raise to 6.5-7 if the digest is noisy; lower if it is empty
 max_per_digest: 8         # shortlist cap; extra qualifying roles are marked "overflow"
 

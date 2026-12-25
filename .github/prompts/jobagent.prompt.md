@@ -1,7 +1,7 @@
 ---
 name: jobagent
 description: Run the jobagent pipeline - browser research, ATS fetch, filter, rank, application drafts and digest. Never applies.
-argument-hint: "[--mock] [--scorer llm] [--send]"
+argument-hint: "[--board-search] [--code-only] [--mock] [--scorer llm] [--send]"
 agent: agent
 ---
 
@@ -37,6 +37,8 @@ Use the working command consistently for every pipeline invocation in this run.
 ## Step 0 - Choose the mode
 
 - If the supplied arguments contain `--mock`: skip Step 1, run the resolved Python command with `-m jobagent run --mock` in Step 2 (no `--browser-run`), then go to Step 3.
+- If the supplied arguments contain `--board-search`: skip Step 1 and run `<PYTHON> -m jobagent run --board-search` in Step 2.
+- If the supplied arguments contain `--code-only`: skip Step 1 and run the code-only pipeline in Step 2.
 - Otherwise run Step 1 first.
 
 ## Step 1 - Browser research (the `jobagent-research` skill)
@@ -61,11 +63,19 @@ Run the resolved Python command:
 ```
 
 - If Step 1 produced a verified browser CSV, always use both `--browser-run <BROWSER_RUN_ID>` and `--run-id <BROWSER_RUN_ID>`. The pipeline output must reuse the browser run folder.
-- If Step 1 failed, run `<PYTHON> -m jobagent run` for ATS-only.
+- If Step 1 failed or the supplied arguments contain `--code-only`, run `<PYTHON> -m jobagent run` for code-only ATS search.
 - Add `--scorer llm` only if the supplied arguments contain `--scorer llm`.
 - Add `--send` only if the supplied arguments contain `--send`.
 
 The pipeline runs these stages: fetch (ATS boards + browser CSV), dedupe, prefilter (title, location, 2-day window, GCP-only), score (deterministic rubric, or LLM when requested), draft (application kits for the shortlist), digest (HTML plus results files).
+
+`--code-only` is the recommended mode when the Claude CLI/app is hitting provider limits.
+It uses the project's keyless public ATS adapters and does not invoke browser research or
+an LLM for job-board search. LLM scoring remains optional with `--scorer llm`.
+
+`--board-search` uses project-controlled browser automation for LinkedIn, Naukri,
+Foundit, Shine, Hirist and Indeed. It does not ask an LLM to browse or interpret the
+boards, and it skips login/CAPTCHA pages without attempting to solve them.
 
 ## Step 3 - Present results interactively
 
