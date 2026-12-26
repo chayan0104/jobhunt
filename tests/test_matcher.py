@@ -36,7 +36,7 @@ def test_management_role_scores_lower_than_ic_role():
 
 def test_gap_reported_for_unknown_stack():
     job = Job(title="DevOps Engineer", company="C", location="Remote - India", url="u3", source="x",
-              description="AWS and Ansible and Kafka. 4-8 years.")
+              description="AWS and Ansible and Kafka. 4-6 years.")
     result = score_job(job, PROFILE)
     assert any("Ansible" in g for g in result.gaps)
     assert any("Kafka" in g for g in result.gaps)
@@ -50,7 +50,7 @@ def test_contract_roles_are_penalised():
 
 
 def test_required_years_takes_lowest_ask():
-    assert required_years("requires 4-8 years of experience") == 4
+    assert required_years("requires 4-6 years of experience") == 4
     assert required_years("10+ years in infrastructure") == 10
     assert required_years("no experience stated") is None
 

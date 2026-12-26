@@ -130,7 +130,7 @@ Job ids are shown in `pipeline.csv` and in the digest run output.
 ## 5. Scoring and filters (what decides the shortlist)
 
 1. **Prefilter (free, deterministic):** the title must match an include regex and no exclude regex (for example, managers, frontend, QA, ML, and AI-platform titles are out). The location must be on your list or India-eligible remote. Remote roles restricted to another country are out. Postings older than `max_age_days` (2) are out. Undated postings are kept as **Needs review**. GCP-primary roles (GCP named, AWS never mentioned) are out.
-2. **Score (0-10):** weighted rubric over title fit, stack overlap (AWS, EKS, Kubernetes, Terraform, CI/CD, DevSecOps, observability, Linux), years asked (your band is 4-8), BFSI/fintech domain, location and work arrangement. Weights are in `config.yaml > scoring.weights`. Contract and internship wording costs points.
+2. **Score (0-10):** weighted rubric over title fit, stack overlap (AWS, EKS, Kubernetes, Terraform, CI/CD, DevSecOps, observability, Linux), years asked (your band is 4-6), BFSI/fintech domain, location and work arrangement. Weights are in `config.yaml > scoring.weights`. Contract and internship wording costs points.
 3. **Shortlist:** score >= `score_threshold` (6.0), capped at `max_per_digest` (8).
 
 Dedupe: the same listing from ATS and browser sources is merged by URL, requisition id, or company + title + location + description overlap.

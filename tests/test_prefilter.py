@@ -58,7 +58,7 @@ def test_rejects_requirement_above_candidate_experience(filters, today):
 
 
 def test_keeps_requirement_within_candidate_experience(filters, today):
-    job = make(today, description="Minimum Qualifications: 4-8 years of DevOps experience.")
+    job = make(today, description="Minimum Qualifications: 4-6 years of DevOps experience.")
     assert Prefilter(filters, today, candidate_years=5).check(job).keep
 
 

@@ -3,13 +3,13 @@
 ## What I am looking for
 - Target roles: DevOps Engineer, DevSecOps Engineer, AWS DevOps Engineer, Cloud Infrastructure Engineer, Site Reliability Engineer (SRE), Platform Engineer, Platform Engineer (AWS), Infrastructure Engineer (AWS), Release Engineer
 - Seniority: Mid-level (5+ years experience); individual contributor (no people-management requirement)
-- Experience filter on job boards: 4 to 8 years
-- Acceptable job locations: Remote (India), Kolkata, Bengaluru, Hyderabad, Pune, Chennai, Mumbai, NCR (Gurugram, Noida, Delhi)
+- Experience filter on job boards: 4 to 6 years
+- Acceptable job locations: Remote (Any), Kolkata, Bengaluru, Hyderabad, Pune, Chennai, Mumbai, NCR (Gurugram, Noida, Delhi),Others
 - Work arrangement: Remote or Hybrid
 - Remote hiring eligibility: India
 - Employment type: Permanent
 - Salary floor: No floor
-- Other hard dealbreakers: GCP-primary roles. GCP/Google Cloud required and AWS not mentioned. Cloud-agnostic DevOps and AWS+GCP multi-cloud roles are fine.
+- Other hard dealbreakers: GCP-primary roles. GCP/Google Cloud required and AWS not mentioned, skip AI , agentic, aiops. Cloud-agnostic DevOps and AWS+GCP+Azure multi-cloud roles are fine.
 - Companies to exclude: None
 
 ## Practical details
@@ -28,16 +28,16 @@
 - Published salary, when shown: record it, but do not exclude a role for it
 
 ## Nice to have (these raise the score, they are not required)
-- Preferred industries: BFSI, FinTech, Cloud/SaaS, Enterprise Technology
+- Preferred industries: BFSI, FinTech, Cloud/SaaS, Enterprise Technology, Others
 - Preferred company size or stage: Mid-size to Large Enterprise
 - Preferred tools, technologies, or responsibilities: AWS (EKS, Terraform, IAM, VPC), Jenkins/CI-CD, Kubernetes, DevSecOps security scanning (Trivy, Checkov, SonarQube, SAST/DAST), Linux/RHEL automation
 - Other nice-to-haves: Platform engineering, automated deployment tooling, observability (Prometheus, Grafana, Dynatrace)
 
 ## Job boards
 - LinkedIn: signed in. Remote and Hybrid, past 2 days, no salary filter.
-- Naukri: signed in. Experience 4 to 8 years, freshest first.
-- Shine: signed in. Experience 4 to 8 years, freshest first.
-- Foundit: signed in. Experience 4 to 8 years, freshest first.
+- Naukri: signed in. Experience 4 to 6 years, freshest first.
+- Shine: signed in. Experience 4 to 6 years, freshest first.
+- Foundit: signed in. Experience 4 to 6 years, freshest first.
 - Hirist: signed in. Search by title.
 - Indeed: try once. Skip it if a Cloudflare or CAPTCHA check appears.
 

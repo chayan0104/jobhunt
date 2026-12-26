@@ -23,6 +23,7 @@ filters:
     - '\bbuild (and|&) release\b'
     - '\bproduction engineer\b'
     - '\bproduction support engineer\b'
+    - '\bcloud support engineer\b'
     - '\bobservability engineer\b'
     - '\bci/cd\b'
     - '\b(kubernetes|k8s|eks)\b'
@@ -109,6 +110,7 @@ filters:
     - nagpur
     - remote india
     - remote-india
+    - remote-anywhere
 
   # Remote roles pass the location gate. Roles restricted to another country are dropped
   # (e.g. "Remote - United States"). The matcher still rewards India-eligible remote roles.

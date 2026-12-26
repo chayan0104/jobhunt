@@ -37,7 +37,7 @@ platforms on AWS with EKS, Helm, ArgoCD and Terraform. Requirements: 10+ years o
 strong leadership, and ability to set technical direction for a team of engineers."""
 
 _STARK_CLOUD_JD = """Stark Labs seeks a Cloud Infrastructure Engineer to automate AWS landing zones with Terraform,
-operate Kubernetes on EKS, and improve CI/CD with Jenkins. Requirements: 4-8 years of cloud infrastructure work."""
+operate Kubernetes on EKS, and improve CI/CD with Jenkins. Requirements: 4-6 years of cloud infrastructure work."""
 
 _RELEASE_JD = """Hooli Retail wants a Release Engineer to coordinate weekly releases with Jenkins, Bash scripts
 and change management on RHEL servers. Requirements: 4+ years in release or DevOps engineering."""

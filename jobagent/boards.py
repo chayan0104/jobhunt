@@ -28,11 +28,11 @@ BOARD_LABELS = {
 }
 BOARD_NOTES = {
     "linkedin": "Signed in. Past 2 days (f_TPR). Remote and Hybrid preferred.",
-    "naukri": "Signed in. Experience 4-8, freshest first.",
-    "foundit": "Signed in. Experience 4-8, freshest first.",
-    "shine": "Signed in. Experience 4-8, freshest first.",
-    "hirist": "Signed in. Search by title in-site.",
-    "indeed": "Try ONCE. Skip the board if a Cloudflare or CAPTCHA check appears.",
+    "naukri": "Signed in. Experience 4-6, freshest first.",
+    "foundit": "Signed in. Experience 4-6, freshest first.",
+    "shine": "Signed in. Experience 4-6, freshest first.",
+    "hirist": "Signed in. Experience 4-6, freshest first.",
+    "indeed": "Signed in. Experience 4-6, freshest first",
 }
 DEFAULT_FAMILY_RULES = [
     ("devsecops", r"devsecops"),

@@ -3,7 +3,7 @@
 Dimensions (weights are tunable under config.yaml > scoring.weights):
   title        - closeness to target titles / role families
   skills       - stack areas present (AWS, EKS, Kubernetes, Terraform, CI/CD, DevSecOps ...)
-  seniority    - years requested vs. your 4-8 year band; management language is penalised
+  seniority    - years requested vs. your 4-6 year band; management language is penalised
   domain       - BFSI / fintech / enterprise signals
   location     - preferred Indian cities, India-remote eligibility
   arrangement  - remote > hybrid > on-site

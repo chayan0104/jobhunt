@@ -43,7 +43,7 @@ This skill produces the browser-sourced rows that `python -m jobagent run --brow
    - Quote any field that contains a comma or a quote, and double the inner quotes.
    - Posted: `YYYY-MM-DD` when known. Otherwise `Needs review`. Relative text such as `2 days ago` is also accepted.
    - Source: one of `LinkedIn`, `Naukri`, `Foundit`, `Shine`, `Hirist`, `Indeed`.
-   - Notes: short. Examples: `JD: AWS EKS, Terraform, Jenkins; 4-8 yrs`, `Needs review`.
+   - Notes: short. Examples: `JD: AWS EKS, Terraform, Jenkins; 4-6 yrs`, `Needs review`.
 9. Write `results/<RUN_ID>/research-log.md` with one section per board:
    - status: `done`, `partial`, or `skipped: <reason>`;
    - searches run, listings recorded, minutes spent;
