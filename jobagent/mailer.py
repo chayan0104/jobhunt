@@ -42,6 +42,7 @@ def send_email(
     html_body: str,
     text_body: str,
     to: Optional[str] = None,
+    attachments: Optional[list[tuple[str, bytes]]] = None,
 ) -> str:
     cfg = smtp_settings(env)
     recipient = to or str(cfg["to"])
@@ -51,6 +52,11 @@ def send_email(
     msg["To"] = recipient
     msg.set_content(text_body)
     msg.add_alternative(html_body, subtype="html")
+
+    if attachments:
+        for filename, data in attachments:
+            msg.add_attachment(data, maintype="application", subtype="octet-stream", filename=filename)
+
     context = ssl.create_default_context()
     try:
         if int(cfg["port"]) == 465:

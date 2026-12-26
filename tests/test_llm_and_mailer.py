@@ -128,9 +128,11 @@ def test_send_email_uses_starttls_and_sends(monkeypatch):
     FakeSMTP.sent = []
     env = {"SMTP_HOST": "smtp.gmail.com", "SMTP_PORT": "587", "SMTP_USER": "me@gmail.com",
            "SMTP_PASS": "good", "MAIL_TO": "me@gmail.com"}
-    to = send_email(env, "subject", "<p>hi</p>", "hi")
+    to = send_email(env, "subject", "<p>hi</p>", "hi", attachments=[("test.csv", b"csv data")])
     assert to == "me@gmail.com" and len(FakeSMTP.sent) == 1
     assert FakeSMTP.sent[0]["Subject"] == "subject"
+    assert FakeSMTP.sent[0].get_payload()[1].get_filename() == "test.csv"
+    assert FakeSMTP.sent[0].get_payload()[1].get_content() == b"csv data"
 
 
 def test_send_email_error_does_not_leak_password(monkeypatch):

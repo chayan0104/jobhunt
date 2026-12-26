@@ -285,8 +285,15 @@ def cmd_run(args: argparse.Namespace, s: Settings) -> int:
         email_status = "NOT sent: no shortlisted roles"
     elif args.send:
         subject = f"[jobagent] {len(shortlist_rows)} shortlisted role(s) - run {run_id}"
+        csv_data = (run_dir / "pipeline.csv").read_bytes()
         try:
-            recipient = send_email(s.env, subject, html_doc, build_digest_text(run_id, shortlist_rows))
+            recipient = send_email(
+                s.env,
+                subject,
+                html_doc,
+                build_digest_text(run_id, shortlist_rows),
+                attachments=[("AI-Job-Hunt.csv", csv_data)],
+            )
             email_status = f"sent to {recipient}"
         except (MailError, ConfigError) as exc:
             email_status = f"NOT sent: {exc}"
@@ -462,8 +469,15 @@ def cmd_email(args: argparse.Namespace, s: Settings) -> int:
     html_doc = digest_path.read_text(encoding="utf-8")
     text_doc = build_digest_text(args.run_id, rows)
     subject = f"[jobagent] {len(rows)} shortlisted role(s) - run {args.run_id}"
+    csv_data = pipeline_path.read_bytes()
     try:
-        recipient = send_email(s.env, subject, html_doc, text_doc)
+        recipient = send_email(
+            s.env,
+            subject,
+            html_doc,
+            text_doc,
+            attachments=[("AI-Job-Hunt.csv", csv_data)],
+        )
     except (MailError, ConfigError) as exc:
         _out(f"NOT sent: {exc}")
         return 1
