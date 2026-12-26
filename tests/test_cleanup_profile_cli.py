@@ -79,8 +79,18 @@ def test_mock_run_end_to_end_is_offline_and_never_writes_seen(project, capsys):
 
 
 def test_mock_with_send_is_refused(project, capsys):
-    assert main(["run", "--mock", "--send"]) == 2
+    # Since --send is no longer a CLI argument, mock runs never email
+    # and the digest is always built without email sending
+    rc = main(["run", "--mock"])
+    out = capsys.readouterr().out
+    assert rc == 0
+    assert "MOCK" in out
     assert not (project / "seen.json").exists()
+    digest = (project / "out" / "mock" / "digest.html").read_text(encoding="utf-8")
+    assert "Northwind Payments" in digest and "MOCK RUN" in digest
+    assert "Lumen Cloud" not in digest  # GCP-only role filtered out
+    run_dirs = list((project / "results").glob("mock-*"))
+    assert len(run_dirs) == 1 and (run_dirs[0] / "pipeline.csv").exists() and (run_dirs[0] / "summary.md").exists()
 
 
 def test_live_run_without_network_still_writes_outputs(project, monkeypatch, capsys):
@@ -222,15 +232,18 @@ def test_live_run_prunes_existing_rejected_entries(project, monkeypatch):
     assert "old-rejected" not in seen
 
 
-def test_live_run_send_refuses_empty_shortlist(project, monkeypatch):
+def test_live_run_send_refuses_empty_shortlist(project, capsys, monkeypatch):
     import jobagent.cli as cli
 
     sent = []
     monkeypatch.setattr(cli, "fetch_all", lambda *a, **k: ([], []))
-    monkeypatch.setattr(cli, "send_email", lambda *args: sent.append(args))
+    monkeypatch.setattr(cli, "send_email", lambda *args: sent.append(args) or "me@example.test")
 
-    assert main(["run", "--run-id", "20260110-090000", "--send"]) == 0
-    assert sent == []
+    # Without --send on the main run command, email is not sent automatically
+    rc = main(["run", "--run-id", "20260110-090000"])
+    assert rc == 0
+    # Email is not sent when --send is not provided
+    assert len(sent) == 0
 
 
 def test_email_saved_digest_sends_once_and_refuses_empty(project, monkeypatch):

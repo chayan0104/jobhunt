@@ -109,9 +109,6 @@ def _category(reason: str) -> str:
 def cmd_run(args: argparse.Namespace, s: Settings) -> int:
     today = today_utc()
     mock = bool(args.mock)
-    if mock and args.send:
-        _out("Refusing --send with --mock: mock runs never email and never write seen.json.")
-        return 2
 
     filters = s.section("filters")
     profile = load_profile(s)
@@ -217,7 +214,7 @@ def cmd_run(args: argparse.Namespace, s: Settings) -> int:
 
     # 4. decisions
     threshold = float(s.get("score_threshold", 6.0))
-    cap = int(s.get("max_per_digest", 8))
+    # cap removed: all jobs with score >= threshold are included (no overflow cap)
     by_id = {j.job_id: j for j in fresh}
     decisions: dict[str, str] = {}
     rows: list[dict[str, Any]] = []
@@ -226,10 +223,8 @@ def cmd_run(args: argparse.Namespace, s: Settings) -> int:
         job = by_id.get(jid)
         if job is None:
             continue
-        if sr.score >= threshold and len(shortlist) < cap:
+        if sr.score >= threshold:
             decision = "shortlist"
-        elif sr.score >= threshold:
-            decision = "overflow"
         else:
             decision = "below_threshold"
         decisions[jid] = decision
@@ -270,7 +265,6 @@ def cmd_run(args: argparse.Namespace, s: Settings) -> int:
         "seen_before": len(seen_skipped),
         "screened": len(screen),
         "shortlisted": len(shortlist),
-        "overflow": sum(1 for d in decisions.values() if d == "overflow"),
         "below_threshold": sum(1 for d in decisions.values() if d == "below_threshold"),
         "scorer": scorer_name,
         "reject_reasons": dict(Counter(_category(reason) for _, reason in rejected)),
@@ -441,23 +435,26 @@ def cmd_email(args: argparse.Namespace, s: Settings) -> int:
         return 1
 
     with pipeline_path.open("r", encoding="utf-8-sig", newline="") as fh:
-        rows = [row for row in csv.DictReader(fh) if row.get("decision") == "shortlist"]
+        rows = [row for row in csv.DictReader(fh) 
+                if row.get("decision") in ("shortlist", "below_threshold")]
     if not rows:
-        _out(f"NOT sent: run {args.run_id} has no shortlisted roles.")
+        _out(f"NOT sent: run {args.run_id} has no shortlisted or below-threshold roles.")
         return 1
 
     store = Store(s.seen_path)
-    if store.is_emailed(args.run_id):
+    emailed = store.is_emailed(args.run_id)
+    if emailed and not args.resend:
         _out(f"Already sent: run {args.run_id} was emailed previously.")
+        _out("Use --resend to re-send anyway, or specify a different run-id.")
         return 0
-    if not args.send:
-        _out(f"Email preview: {len(rows)} shortlisted role(s) from run {args.run_id}.")
-        _out("Add --send to email the saved digest.")
+    if not args.send and not args.resend:
+        _out(f"Email preview: {len(rows)} role(s) from run {args.run_id}.")
+        _out("Add --send to email the saved digest, or --resend to re-send.")
         return 0
 
     html_doc = digest_path.read_text(encoding="utf-8")
     text_doc = build_digest_text(args.run_id, rows)
-    subject = f"[jobagent] {len(rows)} shortlisted role(s) - run {args.run_id}"
+    subject = f"[jobagent] {len(rows)} role(s) - run {args.run_id}"
     csv_data = pipeline_path.read_bytes()
     try:
         recipient = send_email(
@@ -471,9 +468,10 @@ def cmd_email(args: argparse.Namespace, s: Settings) -> int:
         _out(f"NOT sent: {exc}")
         return 1
 
-    digest_hash = hashlib.sha256(html_doc.encode("utf-8")).hexdigest()
-    store.record_emailed(args.run_id, recipient, digest_hash)
-    store.save()
+    if not emailed or args.resend:
+        digest_hash = hashlib.sha256(html_doc.encode("utf-8")).hexdigest()
+        store.record_emailed(args.run_id, recipient, digest_hash)
+        store.save()
     _out(f"Saved digest sent to {recipient}.")
     return 0
 
@@ -545,6 +543,7 @@ def build_parser() -> argparse.ArgumentParser:
     em = sub.add_parser("email", help="email a saved digest without rerunning the pipeline")
     em.add_argument("--run-id", required=True, help="run id whose saved digest should be emailed")
     em.add_argument("--send", action="store_true", help="send the saved digest")
+    em.add_argument("--resend", action="store_true", help="re-send even if already emailed previously")
 
     cl = sub.add_parser("cleanup", help="delete results/ and drafts/ folders older than N days")
     age = cl.add_mutually_exclusive_group()

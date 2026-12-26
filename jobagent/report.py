@@ -47,7 +47,6 @@ def build_summary(
         ("Seen in earlier runs (skipped)", stats["seen_before"]),
         ("Scored", stats["screened"]),
         ("Shortlisted", stats["shortlisted"]),
-        ("Above threshold, over digest cap", stats["overflow"]),
         ("Below threshold", stats["below_threshold"]),
     ]
     lines = [

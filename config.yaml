@@ -143,9 +143,7 @@ draft_jd_chars: 6000      # JD text sent when drafting application kits
 llm_timeout_seconds: 60
 llm_max_retries: 1       # provider retries for 429/5xx and timeouts
 llm_retry_base_seconds: 2
-llm_retry_max_seconds: 30
 score_threshold: 6.0      # raise to 6.5-7 if the digest is noisy; lower if it is empty
-max_per_digest: 8         # shortlist cap; extra qualifying roles are marked "overflow"
 
 # --- fetch -----------------------------------------------------------------------
 max_workers: 12           # parallel ATS requests
