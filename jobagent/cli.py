@@ -280,24 +280,13 @@ def cmd_run(args: argparse.Namespace, s: Settings) -> int:
     write_text(digest_path, html_doc)
     write_text(run_dir / "digest.html", html_doc)
 
-    email_status = "not requested (add --send to email the digest)"
-    if args.send and not shortlist_rows:
-        email_status = "NOT sent: no shortlisted roles"
-    elif args.send:
-        subject = f"[jobagent] {len(shortlist_rows)} shortlisted role(s) - run {run_id}"
-        csv_data = (run_dir / "pipeline.csv").read_bytes()
-        try:
-            recipient = send_email(
-                s.env,
-                subject,
-                html_doc,
-                build_digest_text(run_id, shortlist_rows),
-                attachments=[("AI-Job-Hunt.csv", csv_data)],
-            )
-            email_status = f"sent to {recipient}"
-        except (MailError, ConfigError) as exc:
-            email_status = f"NOT sent: {exc}"
-    _out(f"[email] {email_status}")
+    # Email sending is now integrated into the /jobagent command flow.
+    # The digest is always built; email is sent only after user confirmation.
+    email_status = "not requested"
+    if shortlist_rows:
+        email_status = "ready for email (no recipient specified yet)"
+    else:
+        email_status = "no shortlisted roles to email"
 
     # 7. results + persistence
     summary = build_summary(
@@ -521,7 +510,6 @@ def build_parser() -> argparse.ArgumentParser:
     r = sub.add_parser("run", help="fetch, prefilter, score, draft and build the digest")
     r.add_argument("--mock", action="store_true", help="offline fixtures; never writes seen.json")
     r.add_argument("--scorer", choices=["deterministic", "llm"], default="deterministic")
-    r.add_argument("--send", action="store_true", help="email the digest (needs SMTP settings in .env)")
     r.add_argument("--browser-run", metavar="RUN_ID", help="merge results/<RUN_ID>/AI-Job-Hunt.csv")
     r.add_argument("--board-search", action="store_true", help="run code-only browser search across six boards")
     r.add_argument(

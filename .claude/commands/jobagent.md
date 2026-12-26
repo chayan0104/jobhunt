@@ -1,7 +1,7 @@
 ---
 description: Run the jobagent pipeline - browser research, ATS fetch, filter, rank, application drafts and digest. Never applies.
 allowed-tools: Bash(*)
-argument-hint: [--board-search] [--code-only] [--mock] [--scorer llm] [--send]
+argument-hint: [--board-search] [--code-only] [--mock] [--scorer llm]
 ---
 
 # /jobagent
